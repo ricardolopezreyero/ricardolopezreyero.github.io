@@ -283,7 +283,7 @@
     v.innerHTML = `
       ${selectorPuestos()}
       <section class="cab"><div><div class="eyebrow">Las tres mejores · ${esc(P().nombre)}</div><h1 id="hero-titulo">${tituloDe(P())}</h1><p class="sub" id="hero-sub"></p></div>
-        <div class="cab-acciones">${st.yo.admin ? `<button class="btn btn-contorno btn-chico" id="btn-sync" title="Trae lo nuevo del CRM">↻ Traer del CRM</button><button class="btn btn-contorno btn-chico" id="btn-agregar">Agregar CSV</button>` : ""}</div></section>
+        <div class="cab-acciones">${window.Talento && window.Talento.botonCSV ? window.Talento.botonCSV(st.puesto, st.lista.length, true) : ""}${st.yo.admin ? `<button class="btn btn-contorno btn-chico" id="btn-sync" title="Trae lo nuevo del CRM">↻ Traer del CRM</button><button class="btn btn-contorno btn-chico" id="btn-agregar">Agregar CSV</button>` : ""}</div></section>
       <div id="filtro-ids"></div>
       <div class="podio" id="podio"></div>
       <div class="mensaje-linea" id="mensaje-linea"></div>

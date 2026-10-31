@@ -282,9 +282,18 @@
       ${comoLoDecidieron(p)}
       <a class="pc-cifras" href="#/candidatas" data-ver-puesto="${p.id}" title="Ver las candidatas de ${esc(p.nombre)}"><span><b>${l.length}</b>candidatas</span><span><b>${a}</b>para llamar</span><span><b>${proceso}</b>en proceso</span><span><b>${contr}</b>contratadas</span></a>
       ${compartirHTML(p)}
-      <div class="pc-acciones"><button class="btn btn-navy btn-chico" data-ver-puesto="${p.id}">Ver candidatas</button><button class="btn btn-contorno btn-chico" data-csv="${p.id}" title="Se descarga un archivo CSV con las ${l.length} candidatas y todo lo que sabemos de cada una: contacto, respuestas, calificación, notas, etapa y sondeo">⬇ Descargar CSV</button>${st.yo.admin ? `<button class="btn btn-contorno btn-chico" data-editar-puesto="${p.id}">Editar</button><button class="btn btn-fantasma btn-chico" data-sync-puesto="${p.id}">↻ Traer</button>` : ""}</div>
+      <div class="pc-pie">
+        <div class="pc-principal"><button class="btn btn-navy" data-ver-puesto="${p.id}">Ver candidatas</button>${botonCSV(p.id, l.length)}</div>
+        ${st.yo.admin ? `<div class="pc-admin"><button type="button" class="pc-liga" data-editar-puesto="${p.id}">Editar puesto</button><span aria-hidden="true">·</span><button type="button" class="pc-liga" data-sync-puesto="${p.id}">↻ Traer del CRM</button></div>` : ""}
+      </div>
     </article>`;
   }
+  // RLR · el botón de descarga dice que descarga, qué y cuántas (privado: se queda en la compu de la casa)
+  const ICONO_BAJAR = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>`;
+  function botonCSV(puesto, n, chico = false) {
+    return `<button type="button" class="btn btn-bajar ${chico ? "btn-chico" : ""}" data-csv="${puesto}" title="Se descarga un archivo CSV con ${n} candidatas y todo lo que sabemos de cada una: contacto, respuestas, calificación, notas, etapa y sondeo">${ICONO_BAJAR}${chico ? `<span>Descargar CSV · ${n}</span>` : `<span>Descargar CSV<small>${n} candidatas</small></span>`}</button>`;
+  }
+  T.botonCSV = botonCSV;
   // RLR · Compartir: la página y el formulario de cada puesto, para copiar o mandar por WhatsApp
   function ligaHTML(titulo, url, mensaje) {
     return `<div class="liga-fila"><a class="liga-t" href="${esc(url)}" target="_blank" rel="noopener" title="Abrir · ${esc(url)}">${esc(titulo)} <span aria-hidden="true">↗</span></a>

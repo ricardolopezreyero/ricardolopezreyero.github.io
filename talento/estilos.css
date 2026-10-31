@@ -619,20 +619,35 @@ body.compartida { background: var(--blue-soft); }
 
 /* ─── Puestos ─── */
 .puestos-lista { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; margin-bottom: 24px; }
-.puesto-card { background: #fff; border: .5px solid var(--border); border-radius: 14px; padding: 18px 20px; display: flex; flex-direction: column; gap: 10px; }
-.puesto-card h3 { font-size: 1.05rem; font-weight: 800; color: var(--navy); letter-spacing: -.3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+/* RLR · tarjeta de puesto: marco marcado, cifras en mosaico y pie con las acciones */
+.puesto-card { background: #fff; border: 1px solid #d3ddf3; border-top: 4px solid var(--navy); border-radius: 16px; padding: 20px 22px 0; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 10px 28px rgba(0, 37, 130, .08); overflow: hidden; transition: box-shadow .15s, transform .15s; }
+.puesto-card:hover { box-shadow: 0 14px 34px rgba(0, 37, 130, .13); }
+.puesto-card h3 { font-size: 1.12rem; font-weight: 800; color: var(--navy); letter-spacing: -.3px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .puesto-card .pc-desc { font-size: .86rem; color: var(--muted); line-height: 1.55; }
-.puesto-card .pc-cifras { display: flex; gap: 14px; flex-wrap: wrap; font-size: .8rem; color: var(--muted); text-decoration: none; border-radius: 10px; padding: 4px 6px; margin: -4px -6px; }
-.puesto-card .pc-cifras:hover { background: var(--blue-soft); }
+.puesto-card .pc-cifras { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 6px; font-size: .72rem; color: var(--muted); text-decoration: none; }
+.puesto-card .pc-cifras span { background: var(--blue-soft); border: .5px solid var(--border); border-radius: 10px; padding: 8px 8px 7px; line-height: 1.25; transition: background .15s; }
+.puesto-card .pc-cifras:hover span { background: var(--blue-softer); }
+.puesto-card .pc-cifras b { color: var(--navy); font-size: 1.25rem; font-weight: 800; display: block; line-height: 1.1; margin-bottom: 2px; }
 .puesto-card .pc-titulo { color: inherit; text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
 .puesto-card .pc-titulo:hover { color: var(--blue); }
 .puesto-card .pc-flecha { font-size: .9em; color: var(--blue); transition: transform .15s; }
 .puesto-card .pc-titulo:hover .pc-flecha { transform: translateX(3px); }
-.puesto-card .pc-cifras b { color: var(--navy); font-size: 1.1rem; font-weight: 800; display: block; line-height: 1.1; }
 .puesto-card .pc-forms { display: flex; flex-direction: column; gap: 4px; font-size: .8rem; }
 .puesto-card .pc-forms a { color: var(--blue); text-decoration: none; font-weight: 600; }
-.puesto-card .pc-acciones { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
+.puesto-card .pc-pie { margin: auto -22px 0; padding: 14px 22px 16px; background: var(--blue-soft); border-top: 1px solid #d3ddf3; display: grid; gap: 10px; }
+.puesto-card .pc-principal { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.puesto-card .pc-principal .btn { min-height: 3rem; padding: 0 .7rem; font-size: .9rem; }
+.puesto-card .pc-admin { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: .8rem; }
+.pc-liga { background: none; border: 0; padding: 2px 0; font: inherit; font-weight: 700; color: var(--navy); cursor: pointer; }
+.pc-liga:hover { color: var(--blue); text-decoration: underline; }
 .puesto-card.inactivo { opacity: .6; }
+/* Botón de descarga: se nota que baja un archivo y cuántas trae */
+.btn-bajar { background: #fff; color: var(--navy); border: 1.5px solid var(--navy); gap: 8px; }
+.btn-bajar:hover { background: var(--blue-softer); box-shadow: var(--shadow-btn); }
+.btn-bajar svg { width: 1.15rem; height: 1.15rem; }
+.btn-bajar span { display: grid; text-align: left; line-height: 1.1; }
+.btn-bajar small { font-size: .68rem; font-weight: 600; color: var(--muted); margin-top: 2px; }
+.btn-bajar.btn-chico small { display: none; }
 .form-editor { background: #fff; border: .5px solid var(--border); border-radius: 14px; padding: 20px 22px; display: grid; gap: 14px; }
 .form-editor h2 { font-size: 1.1rem; color: var(--navy); font-weight: 800; }
 .campo { display: grid; gap: 4px; }
