@@ -228,8 +228,50 @@
       ${admin ? (st.crm && st.crm.llave ? `<div class="ok-caja">Conectado al CRM de la subcuenta Talento. ${ultimaSync ? `Última sincronización: ${fecha(ultimaSync.cuando)} · ${ultimaSync.nuevas ?? 0} nuevas.` : "Todavía no se ha sincronizado."} Se trae lo nuevo cada mañana a las 6:33.</div>` : `<div class="aviso-caja"><b>Falta la llave del CRM de la subcuenta Talento.</b> La llave de SuperLeads no alcanza para esa subcuenta. Pasos: en el CRM, en la subcuenta «Talento | Ricardo», entra a Configuración → Integraciones privadas → Crear, con permisos de lectura de formularios y contactos. Copia la llave y en la Mac corre <code>cd ~/Desktop/HTML/Talento && npx wrangler secret put GHL_TALENTO_API_KEY</code>. Mientras, «Agregar CSV» sigue funcionando con el export de Envíos.</div>`) : ""}
       <div class="puestos-lista">${st.puestos.map(tarjetaPuesto).join("")}</div>
       <div id="editor-puesto"></div>
-      ${admin && st.sincronizaciones.length ? `<div class="grafica"><h3>Últimas sincronizaciones</h3><table class="sync-tabla"><tr><th>Cuándo</th><th>Puesto</th><th>Origen</th><th class="derecha">Recibidas</th><th class="derecha">Nuevas</th><th class="derecha">Volvieron</th><th>Error</th></tr>${st.sincronizaciones.map((s) => `<tr><td>${new Date(s.cuando).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</td><td>${esc((st.porPuesto[s.puesto] || { nombre: s.puesto }).nombre)}</td><td>${s.origen}</td><td class="derecha">${s.recibidas ?? "—"}</td><td class="derecha">${s.nuevas ?? "—"}</td><td class="derecha">${s.volvieron ?? "—"}</td><td>${esc(s.error || "")}</td></tr>`).join("")}</table></div>` : ""}`;
+      ${admin ? corridasHTML() : ""}`;
   }
+  /* RLR · últimas sincronizaciones, por corrida: cuántas llegaron y cuántas volvieron; el número lleva a ellas */
+  let corridas = [];
+  function agruparCorridas() {
+    const filas = [...(st.sincronizaciones || [])].sort((a, b) => String(b.cuando).localeCompare(String(a.cuando)));
+    const out = [];
+    for (const f of filas) {
+      const t = new Date(f.cuando).getTime(), u = out[out.length - 1];
+      // Una corrida = las filas del mismo origen con menos de 5 minutos entre sí (el reloj trae todos los puestos juntos)
+      const g = u && u.origen === f.origen && Math.abs(u.t0 - t) < 5 * 60000 ? u : null;
+      const c = g || { cuando: f.cuando, t0: t, origen: f.origen, nuevas: new Set(), volvieron: new Set(), nN: 0, nV: 0, sabe: true, error: "" };
+      if (!g) out.push(c);
+      c.t0 = t;
+      if (f.ids_nuevas) f.ids_nuevas.forEach((id) => c.nuevas.add(id)); else { c.sabe = false; c.nN += f.nuevas || 0; }
+      if (f.ids_volvieron) f.ids_volvieron.forEach((id) => c.volvieron.add(id)); else { c.sabe = false; c.nV += f.volvieron || 0; }
+      if (f.error) c.error = f.error;
+    }
+    return out.slice(0, 10);
+  }
+  const cuandoCorrida = (iso) => {
+    const d = new Date(iso), hoy = new Date(), ayer = new Date(Date.now() - 86400000);
+    const hora = d.toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit" });
+    const larga = d.toLocaleDateString("es-MX", { weekday: "short", day: "numeric", month: "short" }).replace(/\.$/, "").replace(/,/g, "");
+    const dia = d.toDateString() === hoy.toDateString() ? "Hoy" : d.toDateString() === ayer.toDateString() ? "Ayer" : larga.charAt(0).toUpperCase() + larga.slice(1);
+    return { dia, hora, texto: `${dia} · ${hora}` };
+  };
+  function corridasHTML() {
+    corridas = agruparCorridas();
+    if (!corridas.length) return "";
+    const celda = (c, i, tipo) => {
+      const ids = tipo === "nuevas" ? c.nuevas : c.volvieron;
+      const n = ids.size + (tipo === "nuevas" ? c.nN : c.nV);
+      if (!n) return `<span class="cr-cero">0</span>`;
+      const etq = tipo === "nuevas" ? `${n === 1 ? "candidata recibida" : "candidatas recibidas"}` : `${n === 1 ? "volvió a llenar" : "volvieron a llenar"}`;
+      return ids.size ? `<button type="button" class="cr-num cr-${tipo}" data-corrida="${i}" data-tipo="${tipo}" title="Ver a ${n === 1 ? "la candidata" : `las ${n}`}">${tipo === "nuevas" ? "＋" : "↺"} ${n}<span class="sr">${etq}</span></button>`
+        : `<span class="cr-num cr-${tipo} cr-quieto" title="De esta corrida solo quedó el número">${n}</span>`;
+    };
+    return `<div class="grafica corridas"><div class="corridas-cab"><h3>Últimas sincronizaciones</h3><span class="quien">Toca un número para ver a esas candidatas</span></div>
+      <table class="cr-tabla"><thead><tr><th>Cuándo</th><th class="derecha">Recibidas</th><th class="derecha">Volvieron</th></tr></thead><tbody>
+      ${corridas.map((c, i) => { const w = cuandoCorrida(c.cuando); return `<tr class="${c.nuevas.size + c.nN + c.volvieron.size + c.nV ? "" : "cr-vacia"}"><td><b>${esc(w.dia)}</b> <span class="quien">${esc(w.hora)}${c.origen === "csv" ? " · archivo" : ""}</span>${c.error ? ` <span class="cr-error" title="${esc(c.error)}">⚠</span>` : ""}</td><td class="derecha">${celda(c, i, "nuevas")}</td><td class="derecha">${celda(c, i, "volvieron")}</td></tr>`; }).join("")}
+      </tbody></table></div>`;
+  }
+
   function tarjetaPuesto(p) {
     const l = st.todas.filter((c) => c.puesto === p.id);
     const a = l.filter((c) => c.nivel === "A").length, proceso = l.filter((c) => ["contactada", "entrevista", "prueba"].includes(etapaDe(c))).length, contr = l.filter((c) => etapaDe(c) === "contratada").length;
@@ -415,7 +457,14 @@
     const bMover = t.closest("[data-mover]");
     if (bMover) { ev.stopPropagation(); mover(bMover.dataset.mover, bMover.dataset.a); return; }
     const bVer = t.closest("[data-ver-puesto]");
-    if (bVer) { ev.preventDefault(); T.usarPuesto(bVer.dataset.verPuesto, false); ir("tablero"); return; }
+    if (bVer) { ev.preventDefault(); st.filtroIds = null; T.usarPuesto(bVer.dataset.verPuesto, false); ir("tablero"); return; }
+    const bCr = t.closest("[data-corrida]");
+    if (bCr) {
+      const c = corridas[Number(bCr.dataset.corrida)]; if (!c) return;
+      const tipo = bCr.dataset.tipo, w = cuandoCorrida(c.cuando);
+      T.filtrarIds([...(tipo === "nuevas" ? c.nuevas : c.volvieron)], `${tipo === "nuevas" ? "Recibidas" : "Volvieron a llenar"} · ${w.texto}`, tipo);
+      return;
+    }
     const bCsv = t.closest("[data-csv]");
     if (bCsv) { ev.stopPropagation(); T.descargarCSV(bCsv.dataset.csv); return; }
     const bEd = t.closest("[data-editar-puesto]");

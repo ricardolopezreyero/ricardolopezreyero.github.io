@@ -284,6 +284,7 @@
       ${selectorPuestos()}
       <section class="cab"><div><div class="eyebrow">Las tres mejores · ${esc(P().nombre)}</div><h1 id="hero-titulo">${tituloDe(P())}</h1><p class="sub" id="hero-sub"></p></div>
         <div class="cab-acciones">${st.yo.admin ? `<button class="btn btn-contorno btn-chico" id="btn-sync" title="Trae lo nuevo del CRM">↻ Traer del CRM</button><button class="btn btn-contorno btn-chico" id="btn-agregar">Agregar CSV</button>` : ""}</div></section>
+      <div id="filtro-ids"></div>
       <div class="podio" id="podio"></div>
       <div class="mensaje-linea" id="mensaje-linea"></div>
       <div class="herramientas">
@@ -293,7 +294,30 @@
       </div>
       <div id="pendientes"></div>
       <div id="secciones"></div>`;
-    pintarPodio(); pintarMensajeLinea(); pintarChips(); pintarLista(); piezas(); pintarBandeja();
+    pintarFiltroIds(); pintarPodio(); pintarMensajeLinea(); pintarChips(); pintarLista(); piezas(); pintarBandeja();
+    if (st.filtroIds && $("#filtro-ids").firstElementChild) $("#filtro-ids").scrollIntoView({ block: "start" });
+  }
+  // RLR · ir directo a las que llegaron o volvieron en una sincronización (desde la tabla de Puestos)
+  function filtrarIds(ids, titulo, tipo) {
+    const set = new Set(ids.filter((id) => st.porId[id]));
+    if (!set.size) { aviso("Esas candidatas ya no están en la lista."); return; }
+    const cuenta = {};
+    for (const id of set) { const pu = st.porId[id].puesto; cuenta[pu] = (cuenta[pu] || 0) + 1; }
+    st.filtroIds = { ids: set, titulo, tipo, cuenta };
+    st.q = ""; st.qTexto = "";
+    usarPuesto(Object.keys(cuenta).sort((a, b) => cuenta[b] - cuenta[a])[0], false);
+    if (st.pantalla === "tablero" && location.hash === "#/candidatas") pintarPantalla(); else ir("tablero");
+  }
+  function pintarFiltroIds() {
+    const el = $("#filtro-ids"); if (!el) return;
+    const f = st.filtroIds;
+    if (!f) { el.innerHTML = ""; return; }
+    const aqui = [...f.ids].filter((id) => st.porId[id].puesto === st.puesto).length;
+    const otros = Object.entries(f.cuenta).filter(([pu]) => pu !== st.puesto);
+    el.innerHTML = `<div class="filtro-ids ${f.tipo === "volvieron" ? "fv" : "fn"}">
+      <div><b>${esc(f.titulo)}</b><span>${aqui} ${aqui === 1 ? "candidata" : "candidatas"} en ${esc(P().nombre)}</span></div>
+      ${otros.length ? `<div class="fi-otros">También: ${otros.map(([pu, n]) => `<button type="button" class="chip" data-ids-puesto="${pu}">${esc((st.porPuesto[pu] || { nombre: pu }).nombre)} · ${n}</button>`).join("")}</div>` : ""}
+      <button type="button" class="btn btn-contorno btn-chico" data-quitar-ids>Quitar filtro ✕</button></div>`;
   }
 
   function pintarPodio() {
@@ -322,7 +346,8 @@
         ${marcasHTML(c)}
         ${noDisponible(c) ? "" : `<div>${sondeoHTML(c)}</div>`}
       </article>`).join("") || "";
-    $("#podio").classList.toggle("oculto", !tres.length);
+    // Con el filtro de una sincronización, el podio estorba: se va directo a esas candidatas
+    $("#podio").classList.toggle("oculto", !tres.length || Boolean(st.filtroIds));
   }
   function pintarMensajeLinea() {
     const [, nombre] = opcionMensaje(st.puesto);
@@ -332,6 +357,8 @@
 
   /* ─── lista ─── */
   function pasaFiltro(c) {
+    // Filtro de una sincronización (recibidas o volvieron ese día): solo esas candidatas
+    if (st.filtroIds && !st.filtroIds.ids.has(c.id)) return false;
     const m = marcaDe(c);
     const f = st.filtro;
     if (f === "favorita") { if (!m.favorita) return false; }
@@ -411,7 +438,7 @@
       $("#secciones").innerHTML = SECCIONES.map(([n, t, sub]) => {
         const cs = vis.filter((c) => c.nivel === n);
         if (!cs.length) return "";
-        const plegada = n === "D" && !st.verD && !st.q && st.filtro === "todas";
+        const plegada = n === "D" && !st.verD && !st.q && st.filtro === "todas" && !st.filtroIds;
         return `<section class="seccion" id="sec-${n}">
           <div class="seccion-cab"><h2>${t} · ${cs.length}</h2><p>${sub}</p></div>
           ${plegada ? `<button class="btn btn-contorno" id="btn-ver-d">Ver las ${cs.length}</button>` : `<div class="lista">${cs.map(tarjeta).join("")}</div>`}
@@ -1147,7 +1174,10 @@
   document.addEventListener("click", async (ev) => {
     const t = ev.target;
     const bIr = t.closest("[data-ir]");
-    if (bIr) { ev.preventDefault(); ir(bIr.dataset.ir); return; }
+    if (bIr) { ev.preventDefault(); if (bIr.dataset.ir === "tablero" && st.filtroIds) { st.filtroIds = null; if (st.pantalla === "tablero") pintarPantalla(); } ir(bIr.dataset.ir); return; }
+    if (t.closest("[data-quitar-ids]")) { st.filtroIds = null; pintarPantalla(); return; }
+    const bIdsP = t.closest("[data-ids-puesto]");
+    if (bIdsP) { usarPuesto(bIdsP.dataset.idsPuesto); return; }
     const bMsg = t.closest("[data-mensaje]");
     if (bMsg) {
       const pu = bMsg.dataset.puestoMsg || st.puesto;
@@ -1280,7 +1310,7 @@
 
   // RLR · lo que usan las otras pantallas (pantallas.js)
   window.Talento = { st, $, $$, esc, fecha, hace, dias, tel, primer, iniciales, api, aviso, guardarMarca, abrir, repintar, anchos, waBoton, marcasHTML, veredicto, medidores,
-    P, PC, selectorPuestos, usarPuesto, ETAPAS, ETAPA_NOMBRE, ESTADOS, opcionMensaje, textoMensaje, editarMensaje, importar, evaluar, sincronizar, nombreDe, cargar, ir, descargarCSV,
+    P, PC, selectorPuestos, usarPuesto, ETAPAS, ETAPA_NOMBRE, ESTADOS, opcionMensaje, textoMensaje, editarMensaje, importar, evaluar, sincronizar, nombreDe, cargar, ir, descargarCSV, filtrarIds,
     marcaDe, etapaDe, etapaPastilla, etiquetasHTML, etiquetasDe, sondeoHTML, sondeoDe, nombreHTML, priv, sens, noDisponible, reciente, ICONO_WA, wa, guardado, guardar, medidoresDe, nombreFormulario };
   cargar().catch(() => {});
 })();

@@ -753,3 +753,29 @@ body.privado .privado { filter: blur(5px); user-select: none; -webkit-user-selec
 .liga-acciones { display: flex; gap: 6px; flex-shrink: 0; }
 .liga-acciones .btn { min-height: 2rem; padding: 0 .7rem; font-size: .76rem; }
 @media (max-width: 480px) { .liga-fila { padding-left: 10px; gap: 4px; } .liga-acciones { gap: 4px; } .liga-acciones .btn { padding: 0 .5rem; } }
+
+/* RLR · últimas sincronizaciones por corrida, con color y número que lleva a las candidatas */
+.corridas { max-width: 640px; margin-left: 0; margin-right: auto; }
+.corridas-cab { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 6px; }
+.cr-tabla { width: 100%; border-collapse: collapse; font-size: .9rem; }
+.cr-tabla th { font-size: .72rem; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); font-weight: 700; padding: 6px 10px; text-align: left; }
+.cr-tabla th.derecha, .cr-tabla td.derecha { text-align: right; }
+.cr-tabla td { padding: 8px 10px; border-top: .5px solid var(--border); vertical-align: middle; }
+.cr-tabla td b { color: var(--navy); font-weight: 700; }
+.cr-tabla tr.cr-vacia td b { color: var(--muted); font-weight: 600; }
+.cr-cero { color: #b6bdca; font-weight: 600; padding-right: 12px; }
+.cr-num { display: inline-flex; align-items: center; gap: 4px; min-width: 3.2rem; justify-content: center; min-height: 2rem; padding: 0 .75rem; border-radius: 9999px; font: inherit; font-weight: 800; font-size: .88rem; border: .5px solid transparent; cursor: pointer; transition: transform .12s, box-shadow .12s; }
+.cr-num:hover { transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0, 37, 130, .12); }
+.cr-num:focus-visible { outline: 2px solid var(--blue); outline-offset: 2px; }
+.cr-nuevas { background: #e3f7e8; color: #0a7a0a; border-color: #bfe9cb; }
+.cr-volvieron { background: #eaf0ff; color: var(--blue); border-color: #c9d7ff; }
+.cr-quieto { cursor: default; opacity: .75; }
+.cr-quieto:hover { transform: none; box-shadow: none; }
+.cr-error { color: #b4232c; cursor: help; }
+.cr-num .sr, .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.filtro-ids { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: space-between; padding: 12px 16px; border-radius: 12px; margin: 0 0 16px; border: .5px solid #bfe9cb; background: #f1fbf4; }
+.filtro-ids.fv { border-color: #c9d7ff; background: #f3f6ff; }
+.filtro-ids > div:first-child { display: grid; gap: 2px; }
+.filtro-ids b { color: var(--navy); font-size: .98rem; }
+.filtro-ids span { color: var(--muted); font-size: .84rem; }
+.fi-otros { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: .82rem; color: var(--muted); }
