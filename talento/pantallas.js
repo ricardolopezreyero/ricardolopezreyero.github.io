@@ -223,8 +223,8 @@
     const admin = st.yo.admin;
     const ultimaSync = st.sincronizaciones[0];
     v.innerHTML = `
-      <section class="cab"><div><div class="eyebrow">La casa</div><h1>Puestos</h1><p class="sub">Cada vacante con su formulario del CRM y su rúbrica. Hoy ${st.puestos.filter((p) => p.activo !== 0).length} puestos; mañana los que hagan falta.</p></div>
-        <div class="cab-acciones">${admin ? `<button class="btn btn-contorno btn-chico" id="btn-sync" title="Trae lo nuevo de todos los formularios">↻ Traer del CRM</button><button class="btn btn-contorno btn-chico" id="btn-agregar">Agregar CSV</button><button class="btn btn-contorno btn-chico" id="btn-etiquetas" title="DeepSeek y Claude vuelven a leer todo el lote y debaten quién es la más lista 1 y 2 y la más empática 1 y 2 (puede tardar varios minutos)">🧠 Volver a deliberar etiquetas</button><button class="btn btn-navy btn-chico" id="btn-nuevo-puesto">+ Nuevo puesto</button>` : ""}</div></section>
+      <section class="cab"><div><div class="eyebrow">Inicio</div><h1>Puestos</h1><p class="sub">Toca un puesto para ver a sus candidatas. Van en orden de importancia del reclutamiento.</p></div>
+        <div class="cab-acciones"><button class="btn btn-contorno btn-chico" data-csv="*" title="Se descarga un archivo CSV con todas las candidatas de todos los puestos y todo lo que sabemos de cada una">⬇ Descargar CSV de todos</button>${admin ? `<button class="btn btn-contorno btn-chico" id="btn-sync" title="Trae lo nuevo de todos los formularios">↻ Traer del CRM</button><button class="btn btn-contorno btn-chico" id="btn-agregar">Agregar CSV</button><button class="btn btn-contorno btn-chico" id="btn-etiquetas" title="DeepSeek y Claude vuelven a leer todo el lote y debaten quién es la más lista 1 y 2 y la más empática 1 y 2 (puede tardar varios minutos)">🧠 Volver a deliberar etiquetas</button><button class="btn btn-navy btn-chico" id="btn-nuevo-puesto">+ Nuevo puesto</button>` : ""}</div></section>
       ${admin ? (st.crm && st.crm.llave ? `<div class="ok-caja">Conectado al CRM de la subcuenta Talento. ${ultimaSync ? `Última sincronización: ${fecha(ultimaSync.cuando)} · ${ultimaSync.nuevas ?? 0} nuevas.` : "Todavía no se ha sincronizado."} Se trae lo nuevo cada mañana a las 6:33.</div>` : `<div class="aviso-caja"><b>Falta la llave del CRM de la subcuenta Talento.</b> La llave de SuperLeads no alcanza para esa subcuenta. Pasos: en el CRM, en la subcuenta «Talento | Ricardo», entra a Configuración → Integraciones privadas → Crear, con permisos de lectura de formularios y contactos. Copia la llave y en la Mac corre <code>cd ~/Desktop/HTML/Talento && npx wrangler secret put GHL_TALENTO_API_KEY</code>. Mientras, «Agregar CSV» sigue funcionando con el export de Envíos.</div>`) : ""}
       <div class="puestos-lista">${st.puestos.map(tarjetaPuesto).join("")}</div>
       <div id="editor-puesto"></div>
@@ -234,25 +234,27 @@
     const l = st.todas.filter((c) => c.puesto === p.id);
     const a = l.filter((c) => c.nivel === "A").length, proceso = l.filter((c) => ["contactada", "entrevista", "prueba"].includes(etapaDe(c))).length, contr = l.filter((c) => etapaDe(c) === "contratada").length;
     return `<article class="puesto-card ${p.activo === 0 ? "inactivo" : ""}">
-      <h3>${esc(p.nombre)} <span class="insignia">${esc(p.prefijo || "")}</span>${p.activo === 0 ? `<span class="insignia aviso">Pausado</span>` : ""}${p.enCodigo ? "" : `<span class="insignia">Creado en el tablero</span>`}</h3>
+      <h3><a class="pc-titulo" href="#/candidatas" data-ver-puesto="${p.id}" title="Ver las candidatas de ${esc(p.nombre)}">${esc(p.nombre)} <span class="pc-flecha" aria-hidden="true">→</span></a> <span class="insignia">${esc(p.prefijo || "")}</span>${p.activo === 0 ? `<span class="insignia aviso">Pausado</span>` : ""}${p.enCodigo ? "" : `<span class="insignia">Creado en el tablero</span>`}</h3>
       <p class="pc-desc">${esc(p.descripcion || "")}${p.sueldo ? ` <b>${esc(p.sueldo)}.</b>` : ""}</p>
       ${(st.etiquetas || []).some((e) => e.puesto === p.id) ? `<div class="insignias">${(st.etiquetas || []).filter((e) => e.puesto === p.id).map((e) => { const c = st.porId[e.id]; return c ? `<span class="etq etq-${e.etiqueta} chica" title="${esc(e.motivo || "")}">${e.etiqueta === "lista" ? "🧠" : "💛"} ${e.orden || 1} · ${esc(T.primer(c.nombre))}</span>` : ""; }).join("")}</div>` : (l.length >= 100 ? "" : `<small class="quien">Las etiquetas «más lista» y «más empática» aparecen a partir de 100 candidatas.</small>`)}
       ${comoLoDecidieron(p)}
-      <div class="pc-cifras"><span><b>${l.length}</b>candidatas</span><span><b>${a}</b>para llamar</span><span><b>${proceso}</b>en proceso</span><span><b>${contr}</b>contratadas</span></div>
+      <a class="pc-cifras" href="#/candidatas" data-ver-puesto="${p.id}" title="Ver las candidatas de ${esc(p.nombre)}"><span><b>${l.length}</b>candidatas</span><span><b>${a}</b>para llamar</span><span><b>${proceso}</b>en proceso</span><span><b>${contr}</b>contratadas</span></a>
       ${compartirHTML(p)}
-      <div class="pc-acciones"><button class="btn btn-navy btn-chico" data-ver-puesto="${p.id}">Ver candidatas</button>${st.yo.admin ? `<button class="btn btn-contorno btn-chico" data-editar-puesto="${p.id}">Editar</button><button class="btn btn-fantasma btn-chico" data-sync-puesto="${p.id}">↻ Traer</button>` : ""}</div>
+      <div class="pc-acciones"><button class="btn btn-navy btn-chico" data-ver-puesto="${p.id}">Ver candidatas</button><button class="btn btn-contorno btn-chico" data-csv="${p.id}" title="Se descarga un archivo CSV con las ${l.length} candidatas y todo lo que sabemos de cada una: contacto, respuestas, calificación, notas, etapa y sondeo">⬇ Descargar CSV</button>${st.yo.admin ? `<button class="btn btn-contorno btn-chico" data-editar-puesto="${p.id}">Editar</button><button class="btn btn-fantasma btn-chico" data-sync-puesto="${p.id}">↻ Traer</button>` : ""}</div>
     </article>`;
   }
   // RLR · Compartir: la página y el formulario de cada puesto, para copiar o mandar por WhatsApp
   function ligaHTML(titulo, url, mensaje) {
-    return `<div class="liga-fila"><span class="liga-t">${esc(titulo)}</span><a class="liga-url" href="${esc(url)}" target="_blank" rel="noopener" title="${esc(url)}">${esc(url.replace(/^https?:\/\//, ""))}</a>
+    return `<div class="liga-fila"><a class="liga-t" href="${esc(url)}" target="_blank" rel="noopener" title="Abrir · ${esc(url)}">${esc(titulo)} <span aria-hidden="true">↗</span></a>
       <span class="liga-acciones"><button type="button" class="btn btn-contorno btn-chico" data-copiar-liga="${esc(url)}">Copiar</button><a class="btn btn-navy btn-chico" href="https://wa.me/?text=${encodeURIComponent(`${mensaje} ${url}`)}" target="_blank" rel="noopener">${ICONO_WA}WhatsApp</a></span></div>`;
   }
   function compartirHTML(p) {
     const filas = [];
-    if (p.pagina) filas.push(ligaHTML("Página de la vacante", p.pagina, `Te comparto la vacante de ${p.nombre.toLowerCase()} en Torreón. Aquí están los detalles y la solicitud:`));
-    for (const f of p.formularios || []) filas.push(ligaHTML((p.formularios.length > 1 ? `Formulario · ${f.nombre || f.id}` : "Formulario de solicitud"), `https://link.superleads.mx/widget/form/${f.id}`, `Te comparto la solicitud para ${p.nombre.toLowerCase()} en Torreón:`));
-    return `<div class="compartir"><div class="compartir-cab"><b>Compartir</b><span class="quien">Copia la liga o mándala por WhatsApp</span></div>${filas.join("") || `<span class="quien">Sin página ni formulario ligados.</span>`}</div>`;
+    if (p.pagina) filas.push(ligaHTML("Vacante", p.pagina, `Te comparto la vacante de ${p.nombre.toLowerCase()} en Torreón. Aquí están los detalles y la solicitud:`));
+    // Con varios formularios ligados, solo el vigente (el primero de la lista) va a la vista; los demás siguen trayendo candidatas del CRM
+    const f = (p.formularios || [])[0];
+    if (f) filas.push(ligaHTML("Formulario", `https://link.superleads.mx/widget/form/${f.id}`, `Te comparto la solicitud para ${p.nombre.toLowerCase()} en Torreón:`));
+    return `<div class="compartir"><div class="compartir-cab"><b>Compartir</b></div>${filas.join("") || `<span class="quien">Sin página ni formulario ligados.</span>`}</div>`;
   }
   // RLR · el debate entre DeepSeek y Claude que decidió las etiquetas del puesto
   function comoLoDecidieron(p) {
@@ -388,8 +390,8 @@
     try {
       const d = await api("/api/bitacora");
       const acc = { "entró": "Entró", "importó": "Subió un archivo", "sincronizó": "Sincronizó con el CRM", "contrató": "Contrató", "compartió": "Compartió una ficha", "puesto": "Editó un puesto" };
-      const acc2 = { ...acc, "sondeó": "Preguntó disponibilidad", "sms": "Contestó por SMS", "dijo que sí": "Dijo que sí", "dijo que no": "Dijo que no" };
-      $("#bitacora-caja").innerHTML = `<table class="bitacora-tabla">${d.bitacora.map((b) => `<tr><td>${esc(nombreDe(b.quien))}</td><td>${esc(acc2[b.accion] || b.accion)}</td><td>${new Date(b.cuando).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</td><td>${esc(b.accion === "entró" ? b.detalle : ["contrató", "sondeó", "dijo que sí", "dijo que no"].includes(b.accion) ? (st.porId[b.detalle] || { nombre: "" }).nombre : b.accion === "sincronizó" ? resumenSync(b.detalle) : b.accion === "importó" ? resumenImport(b.detalle) : b.accion === "sms" ? resumenSMS(b.detalle) : "")}</td></tr>`).join("") || "<tr><td>Sin registros</td></tr>"}</table>`;
+      const acc2 = { ...acc, "sondeó": "Preguntó disponibilidad", "sms": "Contestó por SMS", "descargó CSV": "Descargó CSV", "dijo que sí": "Dijo que sí", "dijo que no": "Dijo que no" };
+      $("#bitacora-caja").innerHTML = `<table class="bitacora-tabla">${d.bitacora.map((b) => `<tr><td>${esc(nombreDe(b.quien))}</td><td>${esc(acc2[b.accion] || b.accion)}</td><td>${new Date(b.cuando).toLocaleString("es-MX", { dateStyle: "medium", timeStyle: "short" })}</td><td>${esc(b.accion === "entró" ? b.detalle : ["contrató", "sondeó", "dijo que sí", "dijo que no"].includes(b.accion) ? (st.porId[b.detalle] || { nombre: "" }).nombre : b.accion === "sincronizó" ? resumenSync(b.detalle) : b.accion === "importó" ? resumenImport(b.detalle) : b.accion === "sms" ? resumenSMS(b.detalle) : b.accion === "descargó CSV" ? b.detalle : "")}</td></tr>`).join("") || "<tr><td>Sin registros</td></tr>"}</table>`;
       $("#sms-caja").innerHTML = smsHTML(d);
     } catch { $("#bitacora-caja").textContent = "No se pudo leer la bitácora."; }
   }
@@ -413,7 +415,9 @@
     const bMover = t.closest("[data-mover]");
     if (bMover) { ev.stopPropagation(); mover(bMover.dataset.mover, bMover.dataset.a); return; }
     const bVer = t.closest("[data-ver-puesto]");
-    if (bVer) { T.usarPuesto(bVer.dataset.verPuesto, false); ir("tablero"); return; }
+    if (bVer) { ev.preventDefault(); T.usarPuesto(bVer.dataset.verPuesto, false); ir("tablero"); return; }
+    const bCsv = t.closest("[data-csv]");
+    if (bCsv) { ev.stopPropagation(); T.descargarCSV(bCsv.dataset.csv); return; }
     const bEd = t.closest("[data-editar-puesto]");
     if (bEd) { editorPuesto(st.porPuesto[bEd.dataset.editarPuesto]); return; }
     const bSy = t.closest("[data-sync-puesto]");

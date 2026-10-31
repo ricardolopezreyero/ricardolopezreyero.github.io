@@ -22,7 +22,7 @@
   const st = {
     puestos: [], porPuesto: {}, puesto: "domestica", comparar: {}, nombres: {}, ocupadas: new Set(), yo: null,
     todas: [], lista: [], porId: {}, marcas: {}, eventos: [], sincronizaciones: [], crm: null,
-    q: "", filtro: "todas", vista: "tarjetas", verD: false, total: 0, pantalla: "tablero",
+    q: "", filtro: "todas", vista: "tarjetas", verD: false, total: 0, pantalla: "puestos",
   };
 
   /* ─── utilidades ─── */
@@ -200,6 +200,28 @@
     const d = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(d.error || "error"); e.datos = d; throw e; }
     return d;
+  }
+
+  // RLR · descargar el CSV con todo lo de las candidatas: nombre con puesto, cuántas y fecha hasta el minuto
+  async function descargarCSV(puesto) {
+    const p = st.porPuesto[puesto];
+    const titulo = (p ? p.nombre : "Todos los puestos").replace(/[\\/:*?"<>|]/g, "");
+    aviso(`Preparando el CSV de ${p ? p.nombre.toLowerCase() : "todos los puestos"}…`);
+    try {
+      const llave = leerLlave();
+      const r = await fetch(`${API}/api/csv?puesto=${encodeURIComponent(puesto)}`, { headers: llave ? { Authorization: `Bearer ${llave}` } : {} });
+      if (r.status === 401) { ponerLlave(""); location.replace(ENTRADA); return; }
+      if (!r.ok) throw new Error(String(r.status));
+      const total = r.headers.get("X-Total");
+      const blob = await r.blob();
+      const d = new Date(), z = (n) => String(n).padStart(2, "0");
+      const nombre = `Talento · ${titulo}${total ? ` · ${total} candidatas` : ""} · ${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}h${z(d.getMinutes())}.csv`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = nombre;
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+      aviso(`Descargado: ${nombre}`, 6000);
+    } catch { aviso("No se pudo descargar el CSV. Intenta de nuevo."); }
   }
 
   async function cargar() {
@@ -872,18 +894,22 @@
   const PANTALLAS = { tablero: pintarTablero };
   function pintarPantalla() {
     const nombre = st.pantalla;
-    const fn = PANTALLAS[nombre] || (window.TalentoPantallas && window.TalentoPantallas[nombre]) || pintarTablero;
+    // Si las pantallas del proceso aún no cargan, no se pinta Candidatas en su lugar: se espera a que estén
+    const fn = PANTALLAS[nombre] || (window.TalentoPantallas && window.TalentoPantallas[nombre]) || (window.TalentoPantallas || nombre === "tablero" ? pintarTablero : null);
+    if (!fn) { setTimeout(pintarPantalla, 30); return; }
     $$(".sidebar-item[data-ir]").forEach((a) => a.classList.toggle("activo", a.dataset.ir === nombre));
     fn($("#vista"));
     anchos($("#vista"));
     document.title = `${nombre === "tablero" ? "Candidatas" : $(`.sidebar-item[data-ir="${nombre}"] .titulo`)?.textContent || "Talento"} · Talento`;
   }
-  const RUTAS = { "": "tablero", tablero: "tablero", embudo: "embudo", analitica: "analitica", puestos: "puestos", mensajes: "mensajes", como: "como", entradas: "entradas" };
+  // Puestos es el inicio (31-oct-2026); las candidatas viven en #/candidatas
+  const RUTAS = { "": "puestos", candidatas: "tablero", tablero: "tablero", embudo: "embudo", analitica: "analitica", puestos: "puestos", mensajes: "mensajes", como: "como", entradas: "entradas" };
+  const hashDe = (pantalla) => (pantalla === "puestos" ? "#/" : pantalla === "tablero" ? "#/candidatas" : `#/${pantalla}`);
   function ruta() {
     const h = location.hash.replace(/^#\/?/, "");
     const f = $("#ficha");
     if (h === "comparar") {
-      if ((st.comparar[st.puesto] || []).length < 2) { history.replaceState(null, "", location.pathname + "#/"); }
+      if ((st.comparar[st.puesto] || []).length < 2) { history.replaceState(null, "", location.pathname + "#/candidatas"); }
       else {
         f.innerHTML = vistaComparar(); f.classList.remove("contratada");
         f.classList.remove("oculto"); f.scrollTop = 0; anchos(f);
@@ -906,7 +932,7 @@
     f.classList.add("oculto"); f.innerHTML = ""; document.body.classList.remove("con-ficha");
     const pantalla = RUTAS[h.split("/")[0]] || "tablero";
     if (pantalla !== st.pantalla || !$("#vista").children.length) {
-      if (pantalla === "entradas" && !(st.yo && st.yo.admin)) { history.replaceState(null, "", location.pathname + "#/"); st.pantalla = "tablero"; }
+      if (pantalla === "entradas" && !(st.yo && st.yo.admin)) { history.replaceState(null, "", location.pathname + "#/"); st.pantalla = "puestos"; }
       else st.pantalla = pantalla;
       pintarPantalla();
       window.scrollTo(0, 0);
@@ -922,10 +948,10 @@
   function abrir(id) { irA(`#/c/${id}`); }
   function cerrarFicha() {
     if (history.state && history.state.talento) { history.back(); return; }
-    history.replaceState(null, "", location.pathname + "#/" + (st.pantalla === "tablero" ? "" : st.pantalla));
+    history.replaceState(null, "", location.pathname + hashDe(st.pantalla));
     ruta();
   }
-  function ir(pantalla) { location.hash = pantalla === "tablero" ? "#/" : `#/${pantalla}`; }
+  function ir(pantalla) { location.hash = hashDe(pantalla); }
 
   /* ─── marcar y notas ─── */
   async function guardarMarca(id, cambios) {
@@ -1254,7 +1280,7 @@
 
   // RLR · lo que usan las otras pantallas (pantallas.js)
   window.Talento = { st, $, $$, esc, fecha, hace, dias, tel, primer, iniciales, api, aviso, guardarMarca, abrir, repintar, anchos, waBoton, marcasHTML, veredicto, medidores,
-    P, PC, selectorPuestos, usarPuesto, ETAPAS, ETAPA_NOMBRE, ESTADOS, opcionMensaje, textoMensaje, editarMensaje, importar, evaluar, sincronizar, nombreDe, cargar, ir,
+    P, PC, selectorPuestos, usarPuesto, ETAPAS, ETAPA_NOMBRE, ESTADOS, opcionMensaje, textoMensaje, editarMensaje, importar, evaluar, sincronizar, nombreDe, cargar, ir, descargarCSV,
     marcaDe, etapaDe, etapaPastilla, etiquetasHTML, etiquetasDe, sondeoHTML, sondeoDe, nombreHTML, priv, sens, noDisponible, reciente, ICONO_WA, wa, guardado, guardar, medidoresDe, nombreFormulario };
   cargar().catch(() => {});
 })();
