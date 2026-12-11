@@ -24,6 +24,7 @@ body.quieto{cursor:none}
 .fg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1.6vw;padding:0 3vw}
 .tile{position:relative;flex:none;border-radius:6px;overflow:hidden;box-shadow:0 2.4vh 6vh rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);will-change:transform,opacity}
 .tile img{display:block;width:100%;height:100%;object-fit:cover}
+.tile video{display:block;width:100%;height:100%;object-fit:cover;background:#0b0a09}
 .lleno{position:absolute;inset:0;border-radius:0;box-shadow:none}
 .uno .tile:not(.lleno){max-width:92vw;max-height:88vh}
 .pol .tile{position:absolute;background:#f7f3ec;padding:1vw 1vw 4.2vw;border-radius:3px;overflow:visible}
@@ -164,6 +165,7 @@ const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"
 const MINUTOS=15, TRANS=1200;
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PISTAS=["musica/01.mp3","musica/02.mp3","musica/03.mp3"];
+const RISAS_SRC="musica/risas.mp4";const ruta=p=>F(p);
 let S=[], dur=[], cur=-1, actual=null, auto=true, empezado=false, timer=null, t0=0, restante=0, kb=[];
 
 const fechaTxt=d=>{const [y,m,dd]=d.split("-").map(Number);const dt=new Date(y,m-1,dd);return `${DIAS[dt.getDay()]} ${dd} de ${MESES[m-1]}`};
@@ -173,15 +175,25 @@ const rnd=(a,b)=>a+Math.random()*(b-a);
 /* ---------- duración: el álbum completo dura ~15 min en automático ---------- */
 const PESO={titulo:9,mes:4.5,uno:7,dos:8.5,lp:8.5,polaroid:8.5,tres:9.5,cierre:22};
 function calcularDuraciones(){
-  const base=S.map(s=>PESO[s.t]||7), fijo=base[0]+base[base.length-1];
-  const k=(MINUTOS*60-fijo)/(base.reduce((a,b)=>a+b,0)-fijo);
-  dur=base.map((b,i)=>(i===0||i===base.length-1?b:b*Math.min(Math.max(k,.7),1.8))*1000);
+  const fija=i=>i===0||i===S.length-1||S[i].t==="video";
+  const base=S.map(s=>s.t==="video"?Math.max(2.5,s.v.ms/1000-.5):(PESO[s.t]||7));
+  const fijo=base.reduce((a,b,i)=>a+(fija(i)?b:0),0), libre=base.reduce((a,b,i)=>a+(fija(i)?0:b),0);
+  const k=(MINUTOS*60-fijo)/libre;
+  dur=base.map((b,i)=>(fija(i)?b:b*Math.min(Math.max(k,.7),1.8))*1000);
 }
 
 /* ---------- construir diapositivas ---------- */
 function tileImg(f,cls=""){
   const t=el("figure","tile "+cls);const im=new Image();im.src=F(`fotos/${f.id}.jpg`);im.alt="";im.decoding="async";
   im.style.objectPosition=`${f.fo[0]}% ${f.fo[1]}%`;t.append(im);t.dataset.fo=f.fo.join(" ");return t;
+}
+/* pedacitos de video: sin sonido, en línea, un solo elemento por clip (se precarga y se reutiliza) */
+const PELIS={};
+function pelicula(v){
+  let e=PELIS[v.id];
+  if(!e){e=document.createElement("video");e.muted=true;e.defaultMuted=true;e.playsInline=true;e.setAttribute("playsinline","");e.setAttribute("muted","");
+    e.preload="auto";e.disablePictureInPicture=true;e.setAttribute("aria-hidden","true");e.poster=ruta(`videos/${v.id}.jpg`);e.src=ruta(`videos/${v.id}.mp4`);PELIS[v.id]=e}
+  return e;
 }
 function alto(fs){const W=innerWidth,H=innerHeight,gap=W*.016*(fs.length-1);const sum=fs.reduce((a,f)=>a+f.ar,0);return Math.min(H*.84,(W*.94-gap)/sum)}
 function muro(n,seed){
@@ -205,6 +217,13 @@ function construir(i){
     sec.append(el("p","p1","En altas, en bajas,<br><em>a la izquierda y a la derecha.</em>"),
       el("p","p2","Esta familia siempre encuentra diversión en la etapa de la vida en la que está."),
       el("div","firma","Familia López Acosta · 2026"));
+  }else if(s.t==="video"){
+    const v=s.v,bg=el("div","bg");bg.style.backgroundImage=`url(${mini(v.id)})`;sec.append(bg,el("div","velo"));
+    const fg=el("div","fg"),lleno=v.ar>1.3&&innerWidth/innerHeight>1.3,t=el("figure","tile vid"+(lleno?" lleno":"")),vd=pelicula(v);
+    const fo=v.fo||[50,45];t.dataset.fo=fo.join(" ");vd.style.objectPosition=`${fo[0]}% ${fo[1]}%`;
+    if(!lleno){const h=Math.min(innerHeight*.88,innerWidth*.92/v.ar);t.style.height=h+"px";t.style.width=h*v.ar+"px"}
+    t.append(vd);fg.append(t);sec.append(fg);
+    if(s.d)sec.append(el("div","fecha",fechaTxt(s.d)));
   }else{
     const bg=el("div","bg");bg.style.backgroundImage=`url(${mini(s.f[0].id)})`;sec.append(bg,el("div","velo"));
     const fg=el("div","fg");
@@ -222,7 +241,7 @@ function construir(i){
   }
   return sec;
 }
-function precargar(i){for(let k=i+1;k<=i+2&&k<S.length;k++)(S[k].f||[]).forEach(f=>{const im=new Image();im.src=F(`fotos/${f.id}.jpg`)})}
+function precargar(i){for(let k=i+1;k<=i+2&&k<S.length;k++)if(S[k].v)pelicula(S[k].v);for(let k=i+1;k<=i+2&&k<S.length;k++)(S[k].f||[]).forEach(f=>{const im=new Image();im.src=F(`fotos/${f.id}.jpg`)})}
 
 /* ---------- efectos de entrada y salida ---------- */
 const EFECTOS=["fundido","zoom","desliza","desenfoque","circulo","sube"];
@@ -260,7 +279,7 @@ function salir(sec,dir){
 /* movimiento lento tipo documental (Ken Burns) hacia las caras */
 function movimientoLento(sec,i){
   kb=[];if(reduce)return;const d=dur[i]+TRANS*2;
-  sec.querySelectorAll(".tile").forEach((t,n)=>{
+  sec.querySelectorAll(".tile:not(.vid)").forEach((t,n)=>{
     const im=t.querySelector("img");const fo=(t.dataset.fo||"50 40").split(" ");im.style.transformOrigin=`${fo[0]}% ${fo[1]}%`;
     const z=t.classList.contains("lleno")?1.09:1.06, a=(i+n)%2?[1,z]:[z,1];
     kb.push(im.animate([{transform:`scale(${a[0]})`},{transform:`scale(${a[1]})`}],{duration:d,easing:"linear",fill:"both"}));
@@ -290,15 +309,15 @@ function ir(i,dir=1){
   maxCur=Math.max(maxCur,i);
   const prev=actual;cur=i;actual=construir(i);actual.style.zIndex=1;escena.append(actual);
   entrar(actual,i,dir);if(prev)salir(prev,dir);
-  precargar(i);pintarBarra();programar();
-  if(i===S.length-1){musica.terminar()}
+  precargar(i);pintarBarra();programar();correr(i);
+  if(i===S.length-1){musica.terminar();risas.programar()}else risas.cancelar();
 }
 const sig=()=>{if(!empezado)return empezar();if(cur<S.length-1)ir(cur+1,1)};
 const ant=()=>{if(cur>0)ir(cur-1,-1)};
 function programar(){
   clearTimeout(timer);avanceBarra(false);
   if(!auto||!empezado||cur>=S.length-1)return;
-  restante=dur[cur];t0=performance.now();timer=setTimeout(sig,restante);avanceBarra(true);
+  restante=dur[cur];t0=performance.now();timer=setTimeout(sig,restante+(S[cur].t==="video"?6000:0));avanceBarra(true);
 }
 function avanceBarra(corre){
   const a=$("#avance");a.getAnimations().forEach(x=>x.cancel());
@@ -308,12 +327,13 @@ function setAuto(v){
   auto=v;$("#bAuto").innerHTML=v?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
   $("#bAuto").setAttribute("aria-label",v?"Pausar":"Seguir");
   kb.forEach(a=>v?a.play():a.pause());
+  const vd=actual?.querySelector("video");if(vd&&!vd.ended){if(v)vd.play().catch(()=>{});else vd.pause()}
   programar();avisar(v?"Automático":"En pausa");
 }
 function pintarBarra(){$("#cuenta").textContent=`${cur+1} / ${S.length}`;$("#pista .hecho").style.width=`${(cur/(S.length-1))*100}%`}
 function empezar(){
   if(empezado)return;empezado=true;actual?.querySelector(".empezar")?.animate([{opacity:1},{opacity:0}],{duration:500,fill:"forwards"});
-  musica.iniciar();programar();quieto();
+  musica.iniciar();risas.cargar();risas.despertar();correr(cur);programar();quieto();
 }
 
 /* ---------- música: tres piezas encadenadas con fundido ---------- */
@@ -374,7 +394,8 @@ const voz=(()=>{
     cargar,
     toggle(){if(!v)return;if(v.paused){v.play().catch(()=>avisar("No se pudo reproducir la narración"));avisar("Narración")}else{v.pause();avisar("Narración en pausa")}},
     subtitulos(){subs=!subs;$("#bSubs").setAttribute("aria-pressed",subs);ultimo=-2;if(!subs)mostrar(-1);avisar(subs?"Subtítulos":"Sin subtítulos")},
-    carta(){if(N)$("#carta").showModal()}
+    carta(){if(N)$("#carta").showModal()},
+    sonando(){return !!v&&!v.paused}
   };
 })();
 $("#bVoz").onclick=()=>voz.toggle();
@@ -383,6 +404,30 @@ $("#bCarta").onclick=()=>voz.carta();
 $("#cartaEscuchar").onclick=()=>voz.toggle();
 $("#cartaCerrar").onclick=()=>$("#carta").close();
 $("#carta").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
+
+/* ---------- el clip de la lámina actual: corre desde el inicio y, en automático, pasa justo antes de terminar ---------- */
+function correr(i){
+  const vd=actual?.querySelector("video");if(!vd||!empezado)return;
+  vd._fue=0;try{vd.currentTime=0}catch(e){}
+  vd.ontimeupdate=()=>{if(auto&&cur===i&&vd.duration&&vd.currentTime>=vd.duration-.45&&!vd._fue){vd._fue=1;sig()}};
+  vd.play().catch(()=>{});
+}
+
+/* ---------- al final, cuando se apaga la música: las carcajadas de Galia ---------- */
+const risas=(()=>{
+  let a=null,tm=null;
+  function sonar(){
+    if(!a||cur!==S.length-1)return;
+    if(voz.sonando()){tm=setTimeout(sonar,1500);return}
+    a.currentTime=0;a.volume=1;a.play().catch(()=>{});
+  }
+  return{
+    cargar(){if(a)return;a=new Audio();a.preload="auto";a.src=ruta(RISAS_SRC)},
+    despertar(){if(!a)return;a.muted=true;a.play().then(()=>{a.pause();a.currentTime=0;a.muted=false}).catch(()=>{a.muted=false})},
+    programar(){clearTimeout(tm);if(empezado)tm=setTimeout(sonar,24000)},
+    cancelar(){clearTimeout(tm);if(!a||a.paused)return;let n=0;const f=()=>{n++;a.volume=Math.max(0,a.volume-.1);if(a.volume>0&&n<12)setTimeout(f,50);else{a.pause();a.volume=1}};f()}
+  };
+})();
 
 /* ---------- controles: clicker, teclado, ratón ---------- */
 document.addEventListener("keydown",e=>{
