@@ -69,7 +69,27 @@ body.quieto #barra{opacity:0;translate:-50% 14px;pointer-events:none}
 #negro.si{opacity:1;pointer-events:auto}
 #aviso{position:fixed;left:50%;top:22px;translate:-50% 0;z-index:30;background:var(--bar);backdrop-filter:blur(10px);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
 #aviso.si{opacity:1}
-@media(max-width:560px){#barra{gap:2px;padding:6px}#barra button{width:40px;height:40px}#cuenta{display:none}.pol .t0{width:70vw;top:12vh}.pol .t1{width:66vw;bottom:14vh}}
+/* narración: subtítulos y carta */
+#subtitulo{position:fixed;left:50%;translate:-50% 0;bottom:96px;z-index:12;width:min(88vw,1100px);text-align:center;pointer-events:none;opacity:0;transition:opacity .35s,bottom .45s var(--ease)}
+#subtitulo.si{opacity:1}
+body.quieto #subtitulo{bottom:5vh}
+#subtitulo span{font:400 clamp(18px,2.05vw,34px)/1.5 Outfit,system-ui,sans-serif;color:#fff;background:rgba(10,9,8,.66);padding:.12em .55em;border-radius:8px;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+#carta{border:0;padding:0;background:transparent;color:#2a2420;max-width:min(720px,92vw);width:100%;max-height:88vh;margin:auto;overflow:visible}
+#carta:focus,#carta .hoja:focus{outline:none}
+#carta::backdrop{background:rgba(6,5,4,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#carta .hoja{position:relative;background:#f7f2ea;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.55);max-height:88vh;overflow-y:auto;padding:clamp(28px,5vw,64px) clamp(24px,5.5vw,72px) clamp(26px,4vw,48px)}
+#carta .pre{font:500 12px/1 Outfit,sans-serif;letter-spacing:.45em;text-transform:uppercase;color:#a8773a;margin-bottom:14px}
+#carta h2{font:400 clamp(30px,4vw,46px)/1.1 Fraunces,Georgia,serif;font-style:italic;margin-bottom:28px;color:#2a2420}
+#cartaTexto p{font:400 clamp(17px,1.5vw,20px)/1.7 Fraunces,Georgia,serif;margin:0 0 1.05em;text-wrap:pretty}
+#carta .acciones{position:sticky;bottom:calc(-1 * clamp(26px,4vw,48px));margin:26px calc(-1 * clamp(24px,5.5vw,72px)) calc(-1 * clamp(26px,4vw,48px));padding:16px clamp(24px,5.5vw,72px);background:linear-gradient(rgba(247,242,234,0),#f7f2ea 30%);display:flex;justify-content:center}
+#cartaEscuchar{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:99px;background:#2a2420;color:#f7f2ea;padding:13px 24px;font:500 16px Outfit,sans-serif;cursor:pointer}
+#cartaEscuchar:hover{background:#3d342d}
+#cartaEscuchar svg{width:18px;height:18px}
+#cartaCerrar{position:absolute;top:14px;right:14px;width:44px;height:44px;border:0;border-radius:50%;background:transparent;color:#6b5f55;cursor:pointer;display:grid;place-items:center}
+#cartaCerrar:hover{background:rgba(0,0,0,.06)}
+#cartaCerrar svg{width:22px;height:22px}
+#carta button:focus-visible{outline:2px solid #a8773a;outline-offset:2px}
+@media(max-width:560px){#barra{gap:2px;padding:6px}#barra button{width:40px;height:40px}#cuenta{display:none}#subtitulo{bottom:84px}.pol .t0{width:70vw;top:12vh}.pol .t1{width:66vw;bottom:14vh}}
 /* RLR · pantalla de entrada */
 #entrada{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#2a2119 0%,#0b0a09 70%);transition:opacity .9s,visibility .9s}
 #entrada.fuera{opacity:0;visibility:hidden}
@@ -110,6 +130,16 @@ body.bloqueado #barra,body.bloqueado #avance{display:none}
 <div id="avance"></div>
 <div id="negro"></div>
 <div id="aviso" role="status"></div>
+<div id="subtitulo" aria-live="off"><span></span></div>
+<dialog id="carta" aria-labelledby="cartaTitulo">
+  <div class="hoja">
+    <button id="cartaCerrar" type="button" aria-label="Cerrar la carta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+    <p class="pre">Carta · 2026</p>
+    <h2 id="cartaTitulo">Para Ana y Galia</h2>
+    <div id="cartaTexto"></div>
+    <div class="acciones"><button id="cartaEscuchar" type="button"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Escuchar la carta</span></button></div>
+  </div>
+</dialog>
 <nav id="barra" aria-label="Controles del álbum">
   <button id="bAnt" type="button" aria-label="Anterior" title="Anterior (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
   <button id="bAuto" class="grande" type="button" aria-label="Pausar" title="Automático: pausar o seguir (P)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
@@ -117,6 +147,9 @@ body.bloqueado #barra,body.bloqueado #avance{display:none}
   <div id="pista" title="Ir a una parte del álbum"><div class="riel"><div class="hecho"></div></div></div>
   <span id="cuenta">1 / 1</span>
   <button id="bMusica" type="button" aria-pressed="true" aria-label="Música" title="Música (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+  <button id="bVoz" type="button" aria-pressed="false" aria-label="Escuchar narración" title="Narración: la carta en voz de Ricardo (V)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+  <button id="bSubs" type="button" aria-pressed="true" aria-label="Subtítulos" title="Subtítulos de la narración (S)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 15h4M13 15h4M7 11h10"/></svg></button>
+  <button id="bCarta" type="button" aria-label="Leer la carta" title="Leer la carta (C)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg></button>
   <button id="bPantalla" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 </nav>
 <script>
@@ -286,7 +319,7 @@ function empezar(){
 /* ---------- música: tres piezas encadenadas con fundido ---------- */
 const musica=(()=>{
   let pistas=[],k=0,on=true,hay=false,volObj=.7;
-  const fade=(a,to,ms)=>{const from=a.volume,st=performance.now();const f=t=>{const p=Math.min(1,(t-st)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*p));if(p<1)requestAnimationFrame(f);else if(to===0)a.pause()};requestAnimationFrame(f)};
+  const fade=(a,to,ms)=>{const id=a._fid=(a._fid||0)+1;const from=a.volume,st=performance.now();const f=t=>{if(a._fid!==id)return;const p=Math.min(1,(t-st)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*p));if(p<1)requestAnimationFrame(f);else if(to===0)a.pause()};requestAnimationFrame(f)};
   function cargar(){
     pistas=PISTAS.map(src=>{const a=new Audio();a.preload="auto";a.src=F(src);return a});
     pistas[0].addEventListener("canplay",()=>{hay=true},{once:true});
@@ -302,20 +335,69 @@ const musica=(()=>{
     cargar,
     iniciar(){if(on)tocar(pistas[k])},
     toggle(){on=!on;$("#bMusica").setAttribute("aria-pressed",on);const a=pistas[k];if(on){if(empezado)tocar(a)}else fade(a,0,700);avisar(on?"Música":"Sin música")},
+    bajar(s){volObj=s?.22:.7;const a=pistas[k];if(on&&empezado&&a&&!a.paused)fade(a,volObj,s?1400:2200)},
     terminar(){setTimeout(()=>{const a=pistas[k];if(a&&!a.paused)fade(a,0,9000)},14000)}
   };
 })();
+
+/* ---------- narración: la carta en voz de Ricardo, con subtítulos sincronizados ---------- */
+const VOZ_SRC="musica/carta.m4a";
+const voz=(()=>{
+  let N=null,v=null,subs=true,raf=0,ultimo=-1;
+  const sub=$("#subtitulo"),txt=sub.firstElementChild;
+  const esc=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+  function cargar(n){
+    N=n;if(!N||!N.cues){["#bVoz","#bSubs","#bCarta"].forEach(s=>$(s).hidden=true);return}
+    $("#cartaTexto").innerHTML=N.carta.map(p=>`<p>${esc(p).replace(/\n/g,"<br>")}</p>`).join("");
+    v=new Audio();v.preload="metadata";v.src=F(VOZ_SRC);
+    v.addEventListener("play",()=>estado(true));
+    v.addEventListener("pause",()=>estado(false));
+    v.addEventListener("ended",()=>{v.currentTime=0;estado(false);avisar("Fin de la carta")});
+    v.addEventListener("error",()=>{if(!v.paused)v.pause()});
+  }
+  function estado(s){
+    $("#bVoz").setAttribute("aria-pressed",s);$("#bVoz").setAttribute("aria-label",s?"Pausar narración":"Escuchar narración");
+    $("#cartaEscuchar span").textContent=s?"Pausar la narración":(v.currentTime>1?"Seguir escuchando":"Escuchar la carta");
+    $("#cartaEscuchar").firstElementChild.innerHTML=s?'<rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/>':'<path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/>';
+    musica.bajar(s);cancelAnimationFrame(raf);
+    if(s)ciclo();else mostrar(-1);
+  }
+  function ciclo(){pintar();raf=requestAnimationFrame(ciclo)}
+  function pintar(){
+    if(!subs||v.paused){mostrar(-1);return}
+    const t=v.currentTime;let i=-1;
+    for(let j=0;j<N.cues.length;j++){const c=N.cues[j];if(t>=c.a&&t<c.b){i=j;break}if(c.a>t)break}
+    mostrar(i);
+  }
+  function mostrar(i){if(i===ultimo)return;ultimo=i;if(i<0){sub.classList.remove("si");return}txt.textContent=N.cues[i].t;sub.classList.add("si")}
+  return{
+    cargar,
+    toggle(){if(!v)return;if(v.paused){v.play().catch(()=>avisar("No se pudo reproducir la narración"));avisar("Narración")}else{v.pause();avisar("Narración en pausa")}},
+    subtitulos(){subs=!subs;$("#bSubs").setAttribute("aria-pressed",subs);ultimo=-2;if(!subs)mostrar(-1);avisar(subs?"Subtítulos":"Sin subtítulos")},
+    carta(){if(N)$("#carta").showModal()}
+  };
+})();
+$("#bVoz").onclick=()=>voz.toggle();
+$("#bSubs").onclick=()=>voz.subtitulos();
+$("#bCarta").onclick=()=>voz.carta();
+$("#cartaEscuchar").onclick=()=>voz.toggle();
+$("#cartaCerrar").onclick=()=>$("#carta").close();
+$("#carta").addEventListener("click",e=>{if(e.target===e.currentTarget)e.currentTarget.close()});
 
 /* ---------- controles: clicker, teclado, ratón ---------- */
 document.addEventListener("keydown",e=>{
   if(document.body.classList.contains("bloqueado"))return;
   if(e.metaKey||e.ctrlKey||e.altKey)return;
+  if($("#carta").open)return;
   const k=e.key;
   if((k===" "||k==="Enter")&&e.target.closest?.("button"))return;
   if(["ArrowRight","PageDown","ArrowDown"," ","Enter"].includes(k)){e.preventDefault();sig()}
   else if(["ArrowLeft","PageUp","ArrowUp","Backspace"].includes(k)){e.preventDefault();ant()}
   else if(k==="p"||k==="P"||k==="k"){if(!empezado)empezar();else setAuto(!auto)}
   else if(k==="m"||k==="M")musica.toggle();
+  else if(k==="v"||k==="V")voz.toggle();
+  else if(k==="s"||k==="S")voz.subtitulos();
+  else if(k==="c"||k==="C")voz.carta();
   else if(k==="f"||k==="F"||k==="F5")pantalla(e);
   else if(k==="b"||k==="B"||k==="."){$("#negro").classList.toggle("si")}
   else if(k==="Home")ir(0,-1);else if(k==="End")ir(S.length-1,1);
@@ -342,7 +424,7 @@ let ta=null;function avisar(t){const a=$("#aviso");a.textContent=t;a.classList.a
 let tr=null;addEventListener("resize",()=>{clearTimeout(tr);tr=setTimeout(()=>{if(cur<0)return;const i=cur;const viejo=actual;actual=construir(i);actual.style.zIndex=1;escena.append(actual);movimientoLento(actual,i);if(i===0||S[i].t==="mes"||S[i].t==="cierre")tarjetas(actual,i);viejo?.remove()},250)});
 
 /* ---------- arranque ---------- */
-window.__arrancar=d=>{S=d.slides;MINI=d.minis||{};calcularDuraciones();musica.cargar();ir(0);despierto()};
+window.__arrancar=d=>{S=d.slides;MINI=d.minis||{};calcularDuraciones();musica.cargar();voz.cargar(d.narracion);ir(0);despierto()};
 window.__estado=()=>({actual:Math.max(cur,0),max:maxCur});
 }
 /* fin · Ricardo López Reyero */
