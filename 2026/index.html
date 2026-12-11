@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<!-- Familia López Acosta 2026 · álbum · Ricardo López Reyero (RLR) -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Familia López Acosta 2026</title>
+<meta name="claude:search" content="Álbum familiar en forma de presentación a pantalla completa: fotos solas y collages de dos o tres, separadas por mes, con efectos de entrada y salida, música de fondo y paso automático o con clic. Abre con el título Familia López Acosta 2026 y cierra con una frase sobre la familia. Barra inferior con anterior, pausa, siguiente, música y pantalla completa.">
+<meta name="author" content="Ricardo López Reyero">
+<meta name="rev" content="181218">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;1,9..144,300;1,9..144,500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* RLR · estilos del álbum */
+:root{--ink:#f6f1ea;--soft:rgba(246,241,234,.72);--warm:#e9b872;--bar:rgba(18,16,14,.62);--ease:cubic-bezier(.22,.8,.24,1)}
+*{box-sizing:border-box;margin:0;min-width:0}
+html,body{height:100%;background:#000;color:var(--ink);overflow:hidden;font-family:Outfit,system-ui,sans-serif}
+body.quieto{cursor:none}
+#escena{position:fixed;inset:0;overflow:hidden;background:#0b0a09}
+.sl{position:absolute;inset:0;overflow:hidden;will-change:opacity,transform}
+.bg{position:absolute;inset:-8%;background-size:cover;background-position:center;filter:blur(34px) saturate(1.15) brightness(.5);transform:scale(1.1)}
+.velo{position:absolute;inset:0;background:radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.55))}
+.fg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:1.6vw;padding:0 3vw}
+.tile{position:relative;flex:none;border-radius:6px;overflow:hidden;box-shadow:0 2.4vh 6vh rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);will-change:transform,opacity}
+.tile img{display:block;width:100%;height:100%;object-fit:cover}
+.lleno{position:absolute;inset:0;border-radius:0;box-shadow:none}
+.uno .tile:not(.lleno){max-width:92vw;max-height:88vh}
+.pol .tile{position:absolute;background:#f7f3ec;padding:1vw 1vw 4.2vw;border-radius:3px;overflow:visible}
+.pol .tile img{border-radius:1px;height:auto}
+.pol .t0{left:5vw;top:7vh;width:51vw;rotate:-4deg}
+.pol .t1{right:5vw;bottom:7vh;width:47vw;rotate:3.2deg}
+.fecha{position:absolute;left:3.2vw;bottom:4.2vh;font:300 clamp(14px,1.45vw,26px)/1 Fraunces,Georgia,serif;font-style:italic;color:var(--soft);text-shadow:0 1px 12px rgba(0,0,0,.7);letter-spacing:.01em;opacity:0}
+/* tarjetas: título, mes, cierre */
+.tarjeta{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tarjeta .bg{filter:blur(40px) saturate(1.1) brightness(.38)}
+.mes h2{font:300 clamp(56px,11vw,210px)/.9 Fraunces,Georgia,serif;font-style:italic;letter-spacing:-.02em;position:relative}
+.mes .linea{width:0;height:1px;background:var(--warm);margin:3.2vh auto 2.2vh;position:relative}
+.mes small{font:500 clamp(12px,1.1vw,20px)/1 Outfit,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:var(--warm);position:relative;padding-left:.5em}
+.muro{position:absolute;inset:-10%;display:grid;grid-template-columns:repeat(6,1fr);gap:1.4vw;transform:rotate(-7deg);opacity:.0}
+.muro div{aspect-ratio:3/4;background-size:cover;background-position:center;border-radius:4px;filter:saturate(.9) brightness(.55)}
+.titulo .sombra,.cierre .sombra{position:absolute;inset:0;background:radial-gradient(ellipse at center,rgba(8,7,6,.78) 20%,rgba(8,7,6,.35) 75%)}
+.titulo .pre{font:500 clamp(12px,1.2vw,22px)/1 Outfit,sans-serif;letter-spacing:.55em;text-transform:uppercase;color:var(--warm);position:relative;padding-left:.55em}
+.titulo h1{font:300 clamp(48px,8.4vw,170px)/.95 Fraunces,Georgia,serif;letter-spacing:-.02em;margin:3vh 0 1vh;position:relative}
+.titulo h1 span{display:inline-block}
+.titulo .anio{font:600 clamp(40px,7vw,140px)/1 Fraunces,Georgia,serif;font-style:italic;color:var(--warm);position:relative;letter-spacing:.02em}
+.empezar{position:relative;margin-top:6vh;display:inline-flex;align-items:center;gap:12px;border:1px solid rgba(246,241,234,.4);background:rgba(0,0,0,.25);color:var(--ink);border-radius:99px;padding:14px 26px 14px 20px;font:500 clamp(14px,1.1vw,19px) Outfit,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
+.empezar svg{width:22px;height:22px}
+.empezar:hover{background:rgba(255,255,255,.12)}
+.cierre p{font:300 clamp(30px,4.4vw,88px)/1.18 Fraunces,Georgia,serif;position:relative;max-width:22ch;opacity:0;text-wrap:balance}
+.cierre p em{font-style:italic;color:var(--warm)}
+.cierre .p2{font-size:clamp(22px,2.9vw,56px);max-width:28ch;margin-top:5vh;color:var(--ink)}
+.cierre .firma{position:relative;margin-top:7vh;font:500 clamp(12px,1.1vw,20px)/1 Outfit,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:var(--warm);opacity:0;padding-left:.5em}
+/* barra */
+#barra{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:10;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:var(--bar);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);transition:opacity .45s,translate .45s var(--ease);width:min(760px,calc(100vw - 24px))}
+body.quieto #barra{opacity:0;translate:-50% 14px;pointer-events:none}
+#barra button{flex:none;display:grid;place-items:center;width:44px;height:44px;border:0;border-radius:11px;background:transparent;color:var(--ink);cursor:pointer}
+#barra button:hover{background:rgba(255,255,255,.1)}
+#barra button:focus-visible{outline:2px solid var(--warm);outline-offset:1px}
+#barra button[aria-pressed=false]{color:rgba(246,241,234,.45)}
+#barra svg{width:22px;height:22px}
+#barra .grande{background:rgba(255,255,255,.12)}
+#pista{flex:1;height:30px;display:flex;align-items:center;cursor:pointer;padding:0 6px}
+#pista .riel{position:relative;width:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.18);overflow:hidden}
+#pista .hecho{position:absolute;inset:0 auto 0 0;background:var(--warm);border-radius:4px;width:0}
+#cuenta{flex:none;font:500 13px/1 Outfit,sans-serif;color:var(--soft);font-variant-numeric:tabular-nums;min-width:62px;text-align:center}
+#avance{position:fixed;left:0;top:0;height:2px;background:var(--warm);width:0;z-index:9;opacity:.55}
+#negro{position:fixed;inset:0;background:#000;z-index:20;opacity:0;pointer-events:none;transition:opacity .6s}
+#negro.si{opacity:1;pointer-events:auto}
+#aviso{position:fixed;left:50%;top:22px;translate:-50% 0;z-index:30;background:var(--bar);backdrop-filter:blur(10px);padding:10px 18px;border-radius:12px;font-size:14px;opacity:0;transition:opacity .3s;pointer-events:none}
+#aviso.si{opacity:1}
+@media(max-width:560px){#barra{gap:2px;padding:6px}#barra button{width:40px;height:40px}#cuenta{display:none}.pol .t0{width:70vw;top:12vh}.pol .t1{width:66vw;bottom:14vh}}
+/* RLR · pantalla de entrada */
+#entrada{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 35%,#2a2119 0%,#0b0a09 70%);transition:opacity .9s,visibility .9s}
+#entrada.fuera{opacity:0;visibility:hidden}
+body:not(.bloqueado) #entrada{pointer-events:none}
+body.bloqueado #barra,body.bloqueado #avance{display:none}
+.caja{width:min(420px,calc(100vw - 40px));text-align:center;display:flex;flex-direction:column;align-items:center;gap:18px}
+.caja .pre{font:500 13px/1 Outfit,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:var(--warm);padding-left:.5em}
+.caja h1{font:300 clamp(34px,6vw,54px)/1 Fraunces,Georgia,serif;letter-spacing:-.01em}
+.caja .anio{font:600 clamp(30px,5vw,46px)/1 Fraunces,Georgia,serif;font-style:italic;color:var(--warm);margin-top:-8px}
+#pin{width:100%;margin-top:14px;padding:16px 18px;border-radius:14px;border:1px solid rgba(246,241,234,.25);background:rgba(255,255,255,.06);color:var(--ink);font:500 30px/1 Outfit,sans-serif;letter-spacing:.6em;text-align:center;padding-left:calc(18px + .6em)}
+#pin:focus{outline:2px solid var(--warm);outline-offset:2px;border-color:transparent}
+#pin::placeholder{color:rgba(246,241,234,.3);letter-spacing:.3em}
+#ts{min-height:65px;display:flex;justify-content:center}
+#bEntrar{width:100%;padding:15px;border:0;border-radius:14px;background:var(--warm);color:#1b140c;font:600 18px Outfit,sans-serif;cursor:pointer}
+#bEntrar:disabled{opacity:.45;cursor:default}
+#bEntrar:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+#msj{min-height:22px;font:400 15px/1.4 Outfit,sans-serif;color:#f3b4a0}
+.nota{font:400 12.5px/1.4 Outfit,sans-serif;color:rgba(246,241,234,.5)}
+
+</style>
+</head>
+<body class="bloqueado">
+<div id="entrada" role="dialog" aria-labelledby="t-entrada">
+  <form class="caja" id="fEntrar" autocomplete="off">
+    <div class="pre">Nuestro año</div>
+    <h1 id="t-entrada">Familia López Acosta</h1>
+    <div class="anio">2026</div>
+    <label for="pin" class="nota" style="margin-top:6px">Escribe tu PIN de 4 números</label>
+    <input id="pin" name="pin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="••••" autocomplete="off" required>
+    <div id="ts" aria-label="Verificación de que eres una persona"></div>
+    <button id="bEntrar" type="submit" disabled>Entrar</button>
+    <div id="msj" role="alert"></div>
+    <p class="nota">Este acceso queda registrado.</p>
+  </form>
+</div>
+
+<div id="escena" aria-live="polite"></div>
+<div id="avance"></div>
+<div id="negro"></div>
+<div id="aviso" role="status"></div>
+<nav id="barra" aria-label="Controles del álbum">
+  <button id="bAnt" type="button" aria-label="Anterior" title="Anterior (←)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+  <button id="bAuto" class="grande" type="button" aria-label="Pausar" title="Automático: pausar o seguir (P)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg></button>
+  <button id="bSig" type="button" aria-label="Siguiente" title="Siguiente (→)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+  <div id="pista" title="Ir a una parte del álbum"><div class="riel"><div class="hecho"></div></div></div>
+  <span id="cuenta">1 / 1</span>
+  <button id="bMusica" type="button" aria-pressed="true" aria-label="Música" title="Música (M)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg></button>
+  <button id="bPantalla" type="button" aria-label="Pantalla completa" title="Pantalla completa (F)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+</nav>
+<script>
+{
+/* RLR · Ricardo López Reyero — álbum 2026 */
+const _RLR="Ricardo López Reyero", _k="EYE", _rev=181218; // firma
+const $=s=>document.querySelector(s);
+const escena=$("#escena");
+let MINI={};const F=p=>`${window.ALBUM.API}/f/${p}?k=${encodeURIComponent(window.ALBUM.LLAVE)}`;const mini=id=>MINI[id]||F(`medio/${id}.jpg`);let maxCur=0;
+const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+const MINUTOS=15, TRANS=1200;
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const PISTAS=["musica/01.mp3","musica/02.mp3","musica/03.mp3"];
+let S=[], dur=[], cur=-1, actual=null, auto=true, empezado=false, timer=null, t0=0, restante=0, kb=[];
+
+const fechaTxt=d=>{const [y,m,dd]=d.split("-").map(Number);const dt=new Date(y,m-1,dd);return `${DIAS[dt.getDay()]} ${dd} de ${MESES[m-1]}`};
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+/* ---------- duración: el álbum completo dura ~15 min en automático ---------- */
+const PESO={titulo:9,mes:4.5,uno:7,dos:8.5,lp:8.5,polaroid:8.5,tres:9.5,cierre:22};
+function calcularDuraciones(){
+  const base=S.map(s=>PESO[s.t]||7), fijo=base[0]+base[base.length-1];
+  const k=(MINUTOS*60-fijo)/(base.reduce((a,b)=>a+b,0)-fijo);
+  dur=base.map((b,i)=>(i===0||i===base.length-1?b:b*Math.min(Math.max(k,.7),1.8))*1000);
+}
+
+/* ---------- construir diapositivas ---------- */
+function tileImg(f,cls=""){
+  const t=el("figure","tile "+cls);const im=new Image();im.src=F(`fotos/${f.id}.jpg`);im.alt="";im.decoding="async";
+  im.style.objectPosition=`${f.fo[0]}% ${f.fo[1]}%`;t.append(im);t.dataset.fo=f.fo.join(" ");return t;
+}
+function alto(fs){const W=innerWidth,H=innerHeight,gap=W*.016*(fs.length-1);const sum=fs.reduce((a,f)=>a+f.ar,0);return Math.min(H*.84,(W*.94-gap)/sum)}
+function muro(n,seed){
+  const m=el("div","muro");const fotos=S.filter(s=>s.f).flatMap(s=>s.f);
+  for(let i=0;i<n;i++){const f=fotos[Math.floor((i*fotos.length/n+seed)%fotos.length)];const d=el("div");d.style.backgroundImage=`url(${F(`medio/${f.id}.jpg`)})`;m.append(d)}
+  return m;
+}
+function construir(i){
+  const s=S[i], sec=el("section","sl "+s.t);
+  if(s.t==="titulo"){
+    sec.classList.add("tarjeta");sec.append(muro(24,0),el("div","sombra"));
+    const h=el("h1");"Familia López Acosta".split(" ").forEach((w,k)=>{const sp=el("span",null,w);h.append(sp);if(k<2)h.append(" ")});
+    sec.append(el("div","pre","Nuestro año"),h,el("div","anio","2026"));
+    if(!empezado){const b=el("button","empezar",'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg><span>Comenzar</span>');b.type="button";b.addEventListener("click",e=>{e.stopPropagation();empezar()});sec.append(b)}
+  }else if(s.t==="mes"){
+    sec.classList.add("tarjeta");
+    const sig=S.slice(i+1).find(x=>x.f);if(sig){const bg=el("div","bg");bg.style.backgroundImage=`url(${mini(sig.f[0].id)})`;sec.append(bg)}
+    sec.append(el("h2",null,s.txt),el("div","linea"),el("small",null,"2026"));
+  }else if(s.t==="cierre"){
+    sec.classList.add("tarjeta");sec.append(muro(24,7),el("div","sombra"));
+    sec.append(el("p","p1","En altas, en bajas,<br><em>a la izquierda y a la derecha.</em>"),
+      el("p","p2","Esta familia siempre encuentra diversión en la etapa de la vida en la que está."),
+      el("div","firma","Familia López Acosta · 2026"));
+  }else{
+    const bg=el("div","bg");bg.style.backgroundImage=`url(${mini(s.f[0].id)})`;sec.append(bg,el("div","velo"));
+    const fg=el("div","fg");
+    if(s.t==="uno"){
+      const f=s.f[0];
+      if(f.cv!=null&&innerWidth/innerHeight>1.3){const t=tileImg(f,"lleno");t.querySelector("img").style.objectPosition=`${f.fo[0]}% ${f.cv}%`;fg.append(t)}
+      else{const t=tileImg(f);const h=Math.min(innerHeight*.88,innerWidth*.92/f.ar);t.style.height=h+"px";t.style.width=h*f.ar+"px";fg.append(t)}
+    }else if(s.t==="polaroid"){
+      sec.classList.add("pol");s.f.forEach((f,k)=>{const t=tileImg(f,"t"+k);t.querySelector("img").style.aspectRatio=f.ar;fg.append(t)});
+    }else{
+      const h=alto(s.f);s.f.forEach(f=>{const t=tileImg(f);t.style.height=h+"px";t.style.width=h*f.ar+"px";fg.append(t)});
+    }
+    sec.append(fg);
+    if(s.d)sec.append(el("div","fecha",fechaTxt(s.d)));
+  }
+  return sec;
+}
+function precargar(i){for(let k=i+1;k<=i+2&&k<S.length;k++)(S[k].f||[]).forEach(f=>{const im=new Image();im.src=F(`fotos/${f.id}.jpg`)})}
+
+/* ---------- efectos de entrada y salida ---------- */
+const EFECTOS=["fundido","zoom","desliza","desenfoque","circulo","sube"];
+function efecto(i){const s=S[i];if(s.t==="titulo"||s.t==="cierre")return "fundido";if(s.t==="mes")return "desenfoque";return EFECTOS[(i*7+3)%EFECTOS.length]}
+function entrar(sec,i,dir){
+  const tipo=reduce?"fundido":efecto(i), o={duration:TRANS,easing:"cubic-bezier(.22,.8,.24,1)",fill:"both"};
+  const fo=(sec.querySelector(".tile")?.dataset.fo||"50 40").split(" ");
+  const k={
+    fundido:[{opacity:0},{opacity:1}],
+    zoom:[{opacity:0,transform:"scale(1.12)"},{opacity:1,transform:"scale(1)"}],
+    desliza:[{opacity:0,transform:`translateX(${dir*9}%)`},{opacity:1,transform:"none"}],
+    desenfoque:[{opacity:0,filter:"blur(24px)"},{opacity:1,filter:"blur(0)"}],
+    circulo:[{clipPath:`circle(0% at ${fo[0]}% ${fo[1]}%)`},{clipPath:`circle(150% at ${fo[0]}% ${fo[1]}%)`}],
+    sube:[{opacity:0,transform:"translateY(7%)"},{opacity:1,transform:"none"}]
+  }[tipo];
+  sec.animate(k,tipo==="circulo"?{...o,duration:TRANS*1.3}:o);
+  // piezas del collage: cada foto entra por su lado, una tras otra
+  const tiles=[...sec.querySelectorAll(".tile:not(.lleno)")];
+  if(!reduce&&tiles.length>1)tiles.forEach((t,n)=>{
+    const dx=(n-(tiles.length-1)/2)*60, rz=rnd(-6,6);
+    t.animate([{opacity:0,transform:`translate(${dx}px,${rnd(40,90)}px) rotate(${rz}deg) scale(.88)`},{opacity:1,transform:"none"}],{duration:1000,delay:260+n*190,easing:"cubic-bezier(.2,.9,.25,1.05)",fill:"backwards"});
+  });
+  if(!reduce&&tiles.length===1)tiles[0].animate([{opacity:0,transform:"scale(.94)"},{opacity:1,transform:"none"}],{duration:1100,delay:120,easing:"cubic-bezier(.22,.8,.24,1)",fill:"backwards"});
+  const fe=sec.querySelector(".fecha");if(fe)fe.animate([{opacity:0,transform:"translateY(10px)"},{opacity:1,transform:"none"}],{duration:900,delay:900,fill:"forwards",easing:"ease-out"});
+  tarjetas(sec,i);
+  movimientoLento(sec,i);
+}
+function salir(sec,dir){
+  const tipo=reduce?"fundido":["fundido","aleja","desliza"][Math.floor(Math.random()*3)];
+  const k={fundido:[{opacity:1},{opacity:0}],aleja:[{opacity:1,transform:"scale(1)"},{opacity:0,transform:"scale(.93)"}],desliza:[{opacity:1,transform:"none"},{opacity:0,transform:`translateX(${-dir*7}%)`}]}[tipo];
+  sec.style.zIndex=0;
+  const a=sec.animate(k,{duration:TRANS,easing:"cubic-bezier(.5,0,.75,0)",fill:"forwards"});
+  a.onfinish=()=>sec.remove();setTimeout(()=>sec.remove(),TRANS+400);
+}
+/* movimiento lento tipo documental (Ken Burns) hacia las caras */
+function movimientoLento(sec,i){
+  kb=[];if(reduce)return;const d=dur[i]+TRANS*2;
+  sec.querySelectorAll(".tile").forEach((t,n)=>{
+    const im=t.querySelector("img");const fo=(t.dataset.fo||"50 40").split(" ");im.style.transformOrigin=`${fo[0]}% ${fo[1]}%`;
+    const z=t.classList.contains("lleno")?1.09:1.06, a=(i+n)%2?[1,z]:[z,1];
+    kb.push(im.animate([{transform:`scale(${a[0]})`},{transform:`scale(${a[1]})`}],{duration:d,easing:"linear",fill:"both"}));
+  });
+  const bg=sec.querySelector(".bg");if(bg)kb.push(bg.animate([{transform:"scale(1.1)"},{transform:"scale(1.18)"}],{duration:d,fill:"both"}));
+  const m=sec.querySelector(".muro");if(m){m.animate([{opacity:0},{opacity:.9}],{duration:2400,fill:"forwards"});kb.push(m.animate([{transform:"rotate(-7deg) translateY(0)"},{transform:"rotate(-7deg) translateY(-12%)"}],{duration:d+20000,fill:"both"}))}
+  if(!auto)kb.forEach(a=>a.pause());
+}
+function tarjetas(sec,i){
+  const s=S[i];
+  if(s.t==="titulo"){
+    const sp=[sec.querySelector(".pre"),...sec.querySelectorAll("h1 span"),sec.querySelector(".anio"),sec.querySelector(".empezar")].filter(Boolean);
+    sp.forEach((e,n)=>e.animate([{opacity:0,transform:"translateY(30px)",filter:"blur(8px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:1300,delay:400+n*260,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"}));
+  }else if(s.t==="mes"){
+    sec.querySelector("h2").animate([{opacity:0,letterSpacing:".18em",transform:"translateY(20px)"},{opacity:1,letterSpacing:"-.02em",transform:"none"}],{duration:1500,delay:250,easing:"cubic-bezier(.2,.8,.2,1)",fill:"backwards"});
+    sec.querySelector(".linea").animate([{width:"0"},{width:"min(220px,18vw)"}],{duration:1100,delay:800,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+    sec.querySelector("small").animate([{opacity:0},{opacity:1}],{duration:900,delay:1200,fill:"backwards"});
+  }else if(s.t==="cierre"){
+    const ap=(e,delay)=>e.animate([{opacity:0,transform:"translateY(26px)",filter:"blur(10px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:2000,delay,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
+    ap(sec.querySelector(".p1"),900);ap(sec.querySelector(".p2"),6000);ap(sec.querySelector(".firma"),12000);
+  }
+}
+
+/* ---------- navegación ---------- */
+function ir(i,dir=1){
+  if(i<0||i>=S.length||i===cur)return;
+  maxCur=Math.max(maxCur,i);
+  const prev=actual;cur=i;actual=construir(i);actual.style.zIndex=1;escena.append(actual);
+  entrar(actual,i,dir);if(prev)salir(prev,dir);
+  precargar(i);pintarBarra();programar();
+  if(i===S.length-1){musica.terminar()}
+}
+const sig=()=>{if(!empezado)return empezar();if(cur<S.length-1)ir(cur+1,1)};
+const ant=()=>{if(cur>0)ir(cur-1,-1)};
+function programar(){
+  clearTimeout(timer);avanceBarra(false);
+  if(!auto||!empezado||cur>=S.length-1)return;
+  restante=dur[cur];t0=performance.now();timer=setTimeout(sig,restante);avanceBarra(true);
+}
+function avanceBarra(corre){
+  const a=$("#avance");a.getAnimations().forEach(x=>x.cancel());
+  if(corre)a.animate([{width:"0%"},{width:"100%"}],{duration:restante,easing:"linear",fill:"forwards"});
+}
+function setAuto(v){
+  auto=v;$("#bAuto").innerHTML=v?'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>':'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg>';
+  $("#bAuto").setAttribute("aria-label",v?"Pausar":"Seguir");
+  kb.forEach(a=>v?a.play():a.pause());
+  programar();avisar(v?"Automático":"En pausa");
+}
+function pintarBarra(){$("#cuenta").textContent=`${cur+1} / ${S.length}`;$("#pista .hecho").style.width=`${(cur/(S.length-1))*100}%`}
+function empezar(){
+  if(empezado)return;empezado=true;actual?.querySelector(".empezar")?.animate([{opacity:1},{opacity:0}],{duration:500,fill:"forwards"});
+  musica.iniciar();programar();quieto();
+}
+
+/* ---------- música: tres piezas encadenadas con fundido ---------- */
+const musica=(()=>{
+  let pistas=[],k=0,on=true,hay=false,volObj=.7;
+  const fade=(a,to,ms)=>{const from=a.volume,st=performance.now();const f=t=>{const p=Math.min(1,(t-st)/ms);a.volume=Math.max(0,Math.min(1,from+(to-from)*p));if(p<1)requestAnimationFrame(f);else if(to===0)a.pause()};requestAnimationFrame(f)};
+  function cargar(){
+    pistas=PISTAS.map(src=>{const a=new Audio();a.preload="auto";a.src=F(src);return a});
+    pistas[0].addEventListener("canplay",()=>{hay=true},{once:true});
+    pistas[0].addEventListener("error",()=>{if(!hay)$("#bMusica").hidden=true});
+    pistas.forEach((a,i)=>{
+      a.addEventListener("timeupdate",()=>{if(i===k&&on&&a.duration&&a.duration-a.currentTime<4&&!a._sig){a._sig=1;siguiente()}});
+      a.addEventListener("error",()=>{if(i===k&&hay)siguiente()});
+    });
+  }
+  function tocar(a){a._sig=0;a.volume=0;a.play().then(()=>fade(a,volObj,2500)).catch(()=>{})}
+  function siguiente(){const a=pistas[k];fade(a,0,4000);k=(k+1)%pistas.length;const b=pistas[k];b.currentTime=0;if(on)tocar(b)}
+  return{
+    cargar,
+    iniciar(){if(on)tocar(pistas[k])},
+    toggle(){on=!on;$("#bMusica").setAttribute("aria-pressed",on);const a=pistas[k];if(on){if(empezado)tocar(a)}else fade(a,0,700);avisar(on?"Música":"Sin música")},
+    terminar(){setTimeout(()=>{const a=pistas[k];if(a&&!a.paused)fade(a,0,9000)},14000)}
+  };
+})();
+
+/* ---------- controles: clicker, teclado, ratón ---------- */
+document.addEventListener("keydown",e=>{
+  if(document.body.classList.contains("bloqueado"))return;
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const k=e.key;
+  if((k===" "||k==="Enter")&&e.target.closest?.("button"))return;
+  if(["ArrowRight","PageDown","ArrowDown"," ","Enter"].includes(k)){e.preventDefault();sig()}
+  else if(["ArrowLeft","PageUp","ArrowUp","Backspace"].includes(k)){e.preventDefault();ant()}
+  else if(k==="p"||k==="P"||k==="k"){if(!empezado)empezar();else setAuto(!auto)}
+  else if(k==="m"||k==="M")musica.toggle();
+  else if(k==="f"||k==="F"||k==="F5")pantalla(e);
+  else if(k==="b"||k==="B"||k==="."){$("#negro").classList.toggle("si")}
+  else if(k==="Home")ir(0,-1);else if(k==="End")ir(S.length-1,1);
+  despierto();
+});
+escena.addEventListener("click",()=>{if(!document.body.classList.contains("bloqueado"))sig()});
+$("#negro").addEventListener("click",()=>$("#negro").classList.remove("si"));
+$("#bSig").onclick=()=>sig();$("#bAnt").onclick=()=>ant();
+$("#bAuto").onclick=()=>{if(!empezado)empezar();else setAuto(!auto)};
+$("#bMusica").onclick=()=>musica.toggle();
+$("#bPantalla").onclick=e=>pantalla(e);
+$("#pista").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();const i=Math.round((e.clientX-r.left)/r.width*(S.length-1));if(!empezado)empezar();ir(Math.max(0,Math.min(S.length-1,i)),i>cur?1:-1)};
+function pantalla(e){
+  e?.preventDefault?.();
+  if(document.fullscreenElement){document.exitFullscreen();return}
+  const p=document.documentElement.requestFullscreen?.()||document.documentElement.webkitRequestFullscreen?.();
+  if(p&&p.catch)p.catch(()=>avisar("Esta vista no deja pantalla completa: ábrelo en su propia pestaña"));
+}
+let tq=null;
+function despierto(){document.body.classList.remove("quieto");clearTimeout(tq);tq=setTimeout(quieto,2600)}
+function quieto(){if(empezado&&!$("#barra").matches(":hover"))document.body.classList.add("quieto")}
+addEventListener("mousemove",despierto);addEventListener("touchstart",despierto,{passive:true});
+let ta=null;function avisar(t){const a=$("#aviso");a.textContent=t;a.classList.add("si");clearTimeout(ta);ta=setTimeout(()=>a.classList.remove("si"),1300)}
+let tr=null;addEventListener("resize",()=>{clearTimeout(tr);tr=setTimeout(()=>{if(cur<0)return;const i=cur;const viejo=actual;actual=construir(i);actual.style.zIndex=1;escena.append(actual);movimientoLento(actual,i);if(i===0||S[i].t==="mes"||S[i].t==="cierre")tarjetas(actual,i);viejo?.remove()},250)});
+
+/* ---------- arranque ---------- */
+window.__arrancar=d=>{S=d.slides;MINI=d.minis||{};calcularDuraciones();musica.cargar();ir(0);despierto()};
+window.__estado=()=>({actual:Math.max(cur,0),max:maxCur});
+}
+/* fin · Ricardo López Reyero */
+</script>
+<script>
+{
+/* RLR · entrada al álbum: PIN + Turnstile, registro de cada visita · Ricardo López Reyero */
+const _RLR="Ricardo López Reyero", _k="EYE", _rev=181218; // firma
+const API="https://album-2026.noisy-shape-4fc9.workers.dev", LS="album2026.llave";
+window.ALBUM={API,LLAVE:"",ACCESO:""};
+const $=s=>document.querySelector(s);
+let token="", widget=null, inicio=Date.now(), visible=0, tVis=document.visibilityState==="visible"?Date.now():0;
+
+/* lo que el navegador informa de sí mismo */
+async function datosNavegador(){
+  const n=navigator, s=screen, d={};
+  const p=(k,f)=>{try{const v=f();if(v!==undefined&&v!==null&&v!=="")d[k]=v}catch(e){}};
+  p("userAgent",()=>n.userAgent);p("plataforma",()=>n.platform);p("vendedor",()=>n.vendor);
+  p("idiomas",()=>[...(n.languages||[n.language])]);p("zonaHoraria",()=>Intl.DateTimeFormat().resolvedOptions().timeZone);
+  p("desfaseUTCmin",()=>-new Date().getTimezoneOffset());p("horaLocal",()=>new Date().toString());
+  p("nucleos",()=>n.hardwareConcurrency);p("memoriaGB",()=>n.deviceMemory);p("toquesMax",()=>n.maxTouchPoints);
+  p("automatizado",()=>n.webdriver===true);p("cookies",()=>n.cookieEnabled);p("noRastrear",()=>n.doNotTrack);p("visorPDF",()=>n.pdfViewerEnabled);
+  p("pantalla",()=>({ancho:s.width,alto:s.height,disponibleAncho:s.availWidth,disponibleAlto:s.availHeight,colorBits:s.colorDepth,densidad:devicePixelRatio,orientacion:s.orientation&&s.orientation.type}));
+  p("ventana",()=>({ancho:innerWidth,alto:innerHeight,externoAncho:outerWidth,externoAlto:outerHeight}));
+  p("preferencias",()=>({oscuro:matchMedia("(prefers-color-scheme: dark)").matches,menosMovimiento:matchMedia("(prefers-reduced-motion: reduce)").matches,tactil:matchMedia("(pointer: coarse)").matches,instalada:matchMedia("(display-mode: standalone)").matches}));
+  p("conexion",()=>{const c=n.connection;return c?{tipo:c.type,efectiva:c.effectiveType,bajadaMbps:c.downlink,rttMs:c.rtt,ahorroDatos:c.saveData}:undefined});
+  p("graficos",()=>{const g=document.createElement("canvas").getContext("webgl");if(!g)return;const x=g.getExtension("WEBGL_debug_renderer_info");return x?{fabricante:g.getParameter(x.UNMASKED_VENDOR_WEBGL),tarjeta:g.getParameter(x.UNMASKED_RENDERER_WEBGL)}:{fabricante:g.getParameter(g.VENDOR),tarjeta:g.getParameter(g.RENDERER)}});
+  p("procedencia",()=>document.referrer);p("pagina",()=>location.href.split("?")[0]);
+  try{if(n.userAgentData){d.uaMarcas=n.userAgentData.brands;d.uaMovil=n.userAgentData.mobile;
+    d.uaDetalle=await Promise.race([n.userAgentData.getHighEntropyValues(["platform","platformVersion","architecture","bitness","model","fullVersionList","wow64","formFactors"]),new Promise(r=>setTimeout(()=>r(null),800))])}}catch(e){}
+  try{if(n.getBattery){const b=await Promise.race([n.getBattery(),new Promise(r=>setTimeout(()=>r(null),500))]);if(b)d.bateria={nivel:Math.round(b.level*100),cargando:b.charging}}}catch(e){}
+  try{if(n.storage&&n.storage.estimate){const e=await n.storage.estimate();d.almacenamientoGB=Math.round((e.quota||0)/1e9)}}catch(e){}
+  return d;
+}
+
+const pedir=(ruta,cuerpo)=>fetch(API+ruta,{method:cuerpo?"POST":"GET",headers:{...(cuerpo?{"Content-Type":"application/json"}:{}),...(window.ALBUM.LLAVE?{Authorization:"Bearer "+window.ALBUM.LLAVE}:{})},body:cuerpo?JSON.stringify(cuerpo):undefined});
+
+async function abrirAlbum(){
+  const r=await pedir("/api/album");if(!r.ok)throw new Error("album");
+  window.__arrancar(await r.json());
+  $("#entrada").classList.add("fuera");document.body.classList.remove("bloqueado");
+  setInterval(progreso,20000);
+}
+function progreso(){
+  if(!window.ALBUM.ACCESO||!window.__estado)return;
+  if(tVis){visible+=Date.now()-tVis;tVis=document.visibilityState==="visible"?Date.now():0}
+  const e=window.__estado();
+  fetch(API+"/api/progreso",{method:"POST",keepalive:true,headers:{"Content-Type":"application/json",Authorization:"Bearer "+window.ALBUM.LLAVE},body:JSON.stringify({acceso:window.ALBUM.ACCESO,actual:e.actual+1,max:e.max+1,segundos:Math.round(visible/1000)})}).catch(()=>{});
+}
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){if(!tVis)tVis=Date.now()}else progreso()});
+addEventListener("pagehide",progreso);
+
+function mensaje(t){$("#msj").textContent=t||""}
+function listo(){$("#bEntrar").disabled=!(token&&/^\d{4}$/.test($("#pin").value))}
+$("#pin").addEventListener("input",e=>{e.target.value=e.target.value.replace(/\D/g,"").slice(0,4);mensaje("");listo()});
+
+async function prepararCaptcha(){
+  let cfg={};try{cfg=await (await fetch(API+"/api/config")).json()}catch(e){}
+  if(!cfg.turnstile){mensaje("La entrada todavía no está activa.");return}
+  const s=document.createElement("script");s.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";s.async=true;
+  s.onload=()=>{widget=window.turnstile.render("#ts",{sitekey:cfg.turnstile,action:"entrar",theme:"dark",language:"es",
+    callback:t=>{token=t;listo()},"expired-callback":()=>{token="";listo()},"error-callback":()=>{token="";listo();mensaje("No se pudo cargar la verificación. Recarga la página.")}})};
+  document.head.append(s);
+}
+
+$("#fEntrar").addEventListener("submit",async e=>{
+  e.preventDefault();if($("#bEntrar").disabled)return;
+  $("#bEntrar").disabled=true;mensaje("");
+  try{
+    const r=await pedir("/api/entrar",{pin:$("#pin").value,token,info:await datosNavegador()});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok){mensaje(d.mensaje||"No se pudo entrar.");$("#pin").value="";$("#pin").focus();token="";if(widget!==null)window.turnstile.reset(widget);listo();return}
+    window.ALBUM.LLAVE=d.llave;window.ALBUM.ACCESO=d.acceso;try{localStorage.setItem(LS,d.llave)}catch(x){}
+    await abrirAlbum();
+  }catch(x){mensaje("No se pudo entrar. Revisa tu conexión.");token="";if(widget!==null)window.turnstile.reset(widget);listo()}
+});
+
+(async()=>{
+  let guardada="";try{guardada=localStorage.getItem(LS)||""}catch(e){}
+  if(guardada){
+    window.ALBUM.LLAVE=guardada;
+    try{const r=await pedir("/api/visita",{info:await datosNavegador()});
+      if(r.ok){const d=await r.json();window.ALBUM.ACCESO=d.acceso;await abrirAlbum();return}}catch(e){}
+    window.ALBUM.LLAVE="";try{localStorage.removeItem(LS)}catch(e){}
+  }
+  prepararCaptcha();$("#pin").focus();
+})();
+}
+/* fin · Ricardo López Reyero */
+
+</script>
+</body>
+</html>

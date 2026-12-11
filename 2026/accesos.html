@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- RLR · Accesos al álbum 2026 · Ricardo López Reyero -->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Accesos · Familia López Acosta 2026</title>
+<meta name="author" content="Ricardo López Reyero">
+<meta name="rev" content="181218">
+<meta name="robots" content="noindex, nofollow, noai, noimageai">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;1,9..144,500&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* RLR · estilos */
+:root{color-scheme:light dark;--bg:light-dark(#fbf9f6,#121110);--card:light-dark(#fff,#1b1917);--ink:light-dark(#1d1915,#f3eee7);--soft:light-dark(#6d655c,#ada498);--line:light-dark(#e9e3da,#2c2925);--warm:#c98a3a;--ok:#2f8f5b;--bad:#c4473a;--vis:#3a72c4}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 Outfit,system-ui,sans-serif;padding:28px clamp(14px,3vw,40px) 60px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:14px;margin-bottom:22px}
+h1{font:300 clamp(28px,4vw,42px)/1.05 Fraunces,Georgia,serif}
+h1 em{color:var(--warm);font-style:italic}
+.sub{color:var(--soft);font-size:14px;margin-top:6px}
+.cifras{display:flex;flex-wrap:wrap;gap:10px}
+.cifra{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;min-width:110px}
+.cifra b{display:block;font-size:24px;font-weight:600;font-variant-numeric:tabular-nums}
+.cifra span{font-size:12.5px;color:var(--soft)}
+.filtros{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.filtros button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:7px 13px;font:500 13.5px Outfit,sans-serif;cursor:pointer;min-height:36px}
+.filtros button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tabla{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:500;color:var(--soft);font-size:12.5px;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+tr:last-child td{border-bottom:0}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12.5px;font-weight:600;color:#fff}
+.entrada{background:var(--ok)}.visita{background:var(--vis)}.fallido{background:var(--bad)}
+.dim{color:var(--soft);font-size:12.5px}
+td details summary{cursor:pointer;color:var(--warm);font-weight:500}
+td pre{white-space:pre-wrap;word-break:break-word;font:12px/1.45 ui-monospace,Menlo,monospace;max-width:70ch;margin-top:8px;padding:10px;background:var(--bg);border-radius:8px;border:1px solid var(--line)}
+a{color:var(--warm)}
+.vacio,.aviso{padding:40px;text-align:center;color:var(--soft)}
+.barra{height:6px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:5px;width:110px}
+.barra i{display:block;height:100%;background:var(--warm)}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Accesos al álbum <em>2026</em></h1>
+    <p class="sub" id="sub">Cargando…</p>
+  </div>
+  <div class="cifras" id="cifras"></div>
+</header>
+<div class="filtros" id="filtros"></div>
+<div class="tabla" id="tabla"><p class="vacio">Cargando…</p></div>
+<script>
+{
+/* RLR · Ricardo López Reyero — accesos */
+const _RLR="Ricardo López Reyero", _k="EYE", _rev=181218; // firma
+const API="https://album-2026.noisy-shape-4fc9.workers.dev", TOTAL=119;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let datos=[], filtro="todos";
+const fecha=ms=>new Date(ms).toLocaleString("es-MX",{timeZone:"America/Monterrey",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
+const QUIEN={ricardo:"Ricardo",ana:"Ana"};
+function parse(s){try{return JSON.parse(s||"{}")}catch(e){return{}}}
+function dispositivo(a){
+  const c=parse(a.cliente), ua=a.ua||c.userAgent||"", det=c.uaDetalle||{};
+  let so=/iPhone/.test(ua)?"iPhone":/iPad/.test(ua)?"iPad":/Android/.test(ua)?"Android":/Mac OS X|Macintosh/.test(ua)?"Mac":/Windows/.test(ua)?"Windows":/Linux/.test(ua)?"Linux":"Otro";
+  if(det.model)so+=" "+det.model;
+  if(det.platformVersion&&so.startsWith("Windows"))so+=` (${det.platformVersion})`;
+  const m=ua.match(/(Edg|OPR|SamsungBrowser|CriOS|FxiOS|Firefox|Chrome|Version)\/([\d.]+)/);
+  const nav=m?({Edg:"Edge",OPR:"Opera",SamsungBrowser:"Samsung",CriOS:"Chrome",FxiOS:"Firefox",Version:"Safari"}[m[1]]||m[1])+" "+m[2].split(".")[0]:"";
+  return {so,nav,c};
+}
+function fila(a){
+  const {so,nav,c}=dispositivo(a), s=parse(a.servidor);
+  const p=c.pantalla?`${c.pantalla.ancho}×${c.pantalla.alto}${c.pantalla.densidad?` @${c.pantalla.densidad}x`:""}`:"";
+  const lugar=[a.ciudad,a.region,a.pais].filter(Boolean).join(", ");
+  const mapa=a.lat&&a.lon?` · <a href="https://www.openstreetmap.org/?mlat=${encodeURIComponent(a.lat)}&mlon=${encodeURIComponent(a.lon)}#map=11/${encodeURIComponent(a.lat)}/${encodeURIComponent(a.lon)}" target="_blank" rel="noopener">mapa aprox.</a>`:"";
+  const quien=a.quien?QUIEN[a.quien]||a.quien:"—";
+  const motivo={pin:"PIN incorrecto",captcha:"no pasó el captcha",espera:"bloqueado por intentos","sin-captcha":"captcha sin activar"}[a.motivo]||a.motivo||"";
+  const vio=a.tipo==="fallido"?`<span class="dim">${esc(motivo)}${a.pin_intentado?` · probó ${esc(a.pin_intentado)}`:""}</span>`:
+    `${a.max_diapo||0} de ${TOTAL}<div class="barra"><i style="width:${Math.min(100,(a.max_diapo||0)/TOTAL*100)}%"></i></div><span class="dim">${Math.round((a.segundos||0)/60)} min</span>`;
+  const red=[c.conexion&&c.conexion.efectiva,c.conexion&&c.conexion.bajadaMbps!=null?c.conexion.bajadaMbps+" Mbps":""].filter(Boolean).join(" · ");
+  return `<tr>
+    <td>${esc(fecha(a.cuando))}</td>
+    <td><span class="chip ${esc(a.tipo)}">${esc(a.tipo==="entrada"?"entró":a.tipo==="visita"?"volvió":"falló")}</span><div>${esc(quien)}</div></td>
+    <td>${esc(lugar)}${mapa}<div class="dim">${esc(a.cp?"CP "+a.cp:"")}</div></td>
+    <td>${esc(a.ip)}<div class="dim">${esc(a.isp||"")}${a.asn?" · AS"+esc(a.asn):""}</div></td>
+    <td>${esc(so)}<div class="dim">${esc(nav)}${c.automatizado?" · <b>automatizado</b>":""}</div></td>
+    <td>${esc(p)}<div class="dim">${esc(c.zonaHoraria||"")}${red?" · "+esc(red):""}</div></td>
+    <td>${vio}</td>
+    <td><details><summary>Todo</summary><pre>${esc(JSON.stringify({navegador:c,servidor:s},null,2))}</pre></details></td>
+  </tr>`;
+}
+function pintar(){
+  const n=t=>datos.filter(a=>a.tipo===t).length;
+  const ips=new Set(datos.filter(a=>a.tipo!=="fallido").map(a=>a.ip)).size;
+  $("#cifras").innerHTML=[["Entradas",n("entrada")],["Regresos",n("visita")],["Intentos fallidos",n("fallido")],["IPs distintas que vieron",ips]].map(([t,v])=>`<div class="cifra"><b>${v}</b><span>${t}</span></div>`).join("");
+  $("#filtros").innerHTML=[["todos","Todos"],["entrada","Entradas"],["visita","Regresos"],["fallido","Fallidos"],["ana","Con PIN de Ana"],["ricardo","Con PIN de Ricardo"]].map(([k,t])=>`<button type="button" data-f="${k}" aria-pressed="${filtro===k}">${t}</button>`).join("");
+  const vis=datos.filter(a=>filtro==="todos"||a.tipo===filtro||a.quien===filtro);
+  $("#tabla").innerHTML=vis.length?`<table><thead><tr><th>Cuándo</th><th>Quién</th><th>Dónde</th><th>IP e internet</th><th>Equipo</th><th>Pantalla y red</th><th>Qué vio</th><th></th></tr></thead><tbody>${vis.map(fila).join("")}</tbody></table>`:`<p class="vacio">Nada todavía.</p>`;
+}
+$("#filtros").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filtro=b.dataset.f;pintar()});
+(async()=>{
+  let llave="";try{llave=localStorage.getItem("album2026.llave")||""}catch(e){}
+  if(!llave){$("#sub").innerHTML='Primero entra al <a href="./">álbum</a> con tu PIN.';$("#tabla").innerHTML="";return}
+  const r=await fetch(API+"/api/accesos",{headers:{Authorization:"Bearer "+llave}}).catch(()=>null);
+  if(!r||r.status===401){$("#sub").innerHTML='Tu sesión venció. Entra de nuevo al <a href="./">álbum</a>.';$("#tabla").innerHTML="";return}
+  if(r.status===403){$("#sub").textContent="Esta página solo se abre con el PIN de Ricardo.";$("#tabla").innerHTML="";return}
+  datos=(await r.json()).accesos||[];
+  $("#sub").textContent=`Últimos ${datos.length} registros · hora de Torreón · se actualiza al recargar`;
+  pintar();
+})();
+}
+/* fin · Ricardo López Reyero */
+</script>
+</body>
+</html>
