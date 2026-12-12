@@ -282,7 +282,7 @@ body.bloqueado #barra,body.bloqueado #avance{display:none}
 const _RLR="Ricardo López Reyero", _k="EYE", _rev=181218; // firma
 const $=s=>document.querySelector(s);
 const escena=$("#escena");
-let MINI={};const F=p=>`${window.ALBUM.API}/f/${p}?k=${encodeURIComponent(window.ALBUM.LLAVE)}&v=6b1d75db`;const mini=id=>MINI[id]||F(`medio/${id}.jpg`);let maxCur=0;
+let MINI={};const F=p=>`${window.ALBUM.API}/f/${p}?k=${encodeURIComponent(window.ALBUM.LLAVE)}&v=6b1d7b1b`;const mini=id=>MINI[id]||F(`medio/${id}.jpg`);let maxCur=0;
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 const MINUTOS=17, TRANS=1200;
@@ -600,33 +600,74 @@ const risas=(()=>{
 const NCOL=10, GIRO=7*Math.PI/180; // columnas antes de repetir, inclinación de la portada
 let TODAS=null;
 function todas(){return TODAS||(TODAS=S.flatMap(s=>s.v?[{id:s.v.id,ar:s.v.ar,d:s.d,v:1}]:(s.f||[]).map(f=>({id:f.id,ar:f.ar,d:f.d||s.d}))).map((p,n)=>(p.n=n,p)))}
-function columnas(ancho,gap){
-  const fs=todas().filter(p=>!p.v),vs=todas().filter(p=>p.v),n=fs.length;
-  const mcd=(a,b)=>b?mcd(b,a%b):a;let paso=Math.round(n*.382);while(mcd(paso,n)!==1)paso++;
-  const C=Array.from({length:NCOL},()=>({l:[],alto:0}));
-  const pon=(c,p)=>{const h=ancho/p.ar;c.l.push({p,top:c.alto,h});c.alto+=h+gap};
-  // los clips se reparten: cada uno sale tres veces, en columnas y alturas distintas
-  const citas=[];vs.forEach((p,k)=>{citas.push({p,col:(k*3+1)%NCOL,fila:1+(k*5)%17});citas.push({p,col:(k*3+5)%NCOL,fila:4+(k*7)%15});citas.push({p,col:(k*3+8)%NCOL,fila:9+(k*3)%11})});
-  for(let i=0;i<n;i++){
-    const c=C.reduce((a,b)=>b.alto<a.alto?b:a),col=C.indexOf(c);
-    for(const z of citas)if(!z.ya&&z.col===col&&c.l.length>=z.fila){z.ya=1;pon(c,z.p)}
-    pon(c,fs[(i*paso)%n]);
+/* Fotos con mucha gente: en el lienzo ocupan dos columnas, y las más numerosas tres (dos en el celular), para que se distingan las caras. */
+const GENTE={3:"004 148 185 198 405",2:"034 036 042 067 072 105 113 120 123 136 138 141 150 164 165 170 178 197 227 246 302 305 313 316 321 323 329 331"};
+const RANURA=.045;
+/* Acomoda todo en NCOL columnas sin dejar huecos. Medidas en «columnas» (ancho 1). Antes de cada foto ancha, las piezas de arriba se
+   estiran o encogen un poquito (solo se recorta la orilla) para que sus columnas terminen parejas. Prueba varias barajas y se queda con la que menos recorta. */
+function intento(semilla,tope){
+  let s=semilla*7919+13;const az=()=>(s=(s*16807)%2147483647)/2147483647;
+  const fs=[],an=[],G={};Object.entries(GENTE).forEach(([k,v])=>v.split(" ").forEach(id=>G[id]=Math.min(k,tope)));
+  const vs=todas().filter(p=>p.v);todas().forEach(p=>{if(!p.v)(G[p.id]?an:fs).push(p)});
+  const salta=L=>{const n=L.length,mcd=(a,b)=>b?mcd(b,a%b):a;let q=Math.round(n*.382);while(n>1&&mcd(q,n)!==1)q++;const r=Math.floor(az()*n);return L.map((_,i)=>L[(r+i*q)%n])};
+  const cola=salta(fs),anchas=salta(an),clips=[0,1,2].flatMap(()=>salta(vs));
+  clips.forEach((p,k)=>cola.splice(Math.round((k+.5)*(fs.length/clips.length+1)),0,p)); // cada clip sale tres veces, repartido
+  const alto=(p,w)=>w/p.ar,ancho=w=>w+(w-1)*RANURA,area=anchas.reduce((t,p)=>t+G[p.id]*(alto(p,ancho(G[p.id]))+RANURA),0)+cola.reduce((t,p)=>t+alto(p,1)+RANURA,0),P0=area/NCOL;
+  const C=Array.from({length:NCOL},()=>{const o=az()*1.3;return{o,h:o,a:o,seg:[],l:[]}}),puestas=[];let hecho=0,peor=0;
+  const largo=c=>c.seg.reduce((t,q)=>t+q.h,0);
+  const ajusta=(c,hasta)=>{const L=largo(c),f=1+(hasta-c.h)/L;let y=c.a;c.seg.forEach(q=>{q.top=y;q.h*=f;y+=q.h+RANURA});c.h=hasta;peor=Math.max(peor,Math.abs(f-1))};
+  const lejos=(p,k,y,d)=>puestas.every(q=>q.p!==p||Math.hypot(Math.min(Math.abs(q.k-k),NCOL-Math.abs(q.k-k)),Math.min(Math.abs(q.y-y),Math.abs(P0-Math.abs(q.y-y))))>d);
+  // el mejor lugar para una foto de w columnas: donde menos haya que estirar lo de arriba
+  const hueco=(w,bajo,lim=.06)=>{let m=null;for(let k=0;k+w<=NCOL;k++){
+    const t=C.slice(k,k+w);if(t.some(c=>!c.seg.length))continue;
+    const y=t.reduce((a,c)=>a+c.h,0)/w,f=Math.max(...t.map(c=>Math.abs(y-c.h)/largo(c))),v=f+(y-bajo)*.02;
+    if(f<lim&&(!m||v<m.v))m={k,y,v};
+  }return m};
+  const total=anchas.length;
+  while(cola.length||anchas.length){
+    const bajo=Math.min(...C.map(c=>c.h)),puesta=total-anchas.length;
+    const p=anchas[0],toca=p&&hecho/area>=.93*(puesta+.4)/total;
+    if(toca){
+      const w=G[p.id],m=hueco(w,bajo);
+      if(m){anchas.shift();const h=alto(p,ancho(w));for(let j=0;j<w;j++){const c=C[m.k+j];ajusta(c,m.y);c.h=c.a=m.y+h+RANURA;c.seg=[]}C[m.k].l.push({p,top:m.y,h,w});puestas.push({p,k:m.k,y:m.y});hecho+=w*(h+RANURA);continue}
+    }
+    if(!cola.length)return null;
+    const fin=cola.length<=NCOL*1.5,c=C.reduce((a,b)=>(fin?b.h-b.o<a.h-a.o:b.h<a.h)?b:a),k=C.indexOf(c);
+    let i=0;
+    if(fin&&cola.length<=NCOL*1.5){const falta=P0-(c.h-c.o);let mejor=9;cola.forEach((p,n)=>{const r=falta-alto(p,1)-RANURA,v=r<.3?Math.abs(r):Math.abs(r-1)+.05;if(v<mejor&&lejos(p,k,c.h,2)){mejor=v;i=n}})}
+    else if(toca){ // ya viene una ancha: escoge la pieza que deja parejas las columnas de junto
+      let mejor=1e9;for(let n=0;n<Math.min(16,cola.length);n++){const q=cola[n];if(q.v&&!lejos(q,k,c.h,4.2))continue;const h=alto(q,1)+RANURA;c.h+=h;c.seg.push({h});const m=hueco(G[p.id],bajo,9);c.h-=h;c.seg.pop();const v=(m?m.v:5)+n*.002;if(v<mejor){mejor=v;i=n}}
+    }else while(i<cola.length-1&&cola[i].v&&!lejos(cola[i],k,c.h,4.2))i++;
+    const r=cola.splice(i,1)[0],q={p:r,top:c.h,h:alto(r,1),w:1};c.l.push(q);c.seg.push(q);c.h+=q.h+RANURA;hecho+=q.h+RANURA;puestas.push({p:r,k,y:q.top});
   }
-  citas.forEach(z=>{if(!z.ya)pon(C[z.col],z.p)});
-  C.forEach((c,k)=>c.fase=((k*.618)%1)*c.alto);
-  // que desde el primer segundo se vean clips moviéndose: se centran en las columnas junto al texto
-  [[1,ancho*.9],[NCOL-1,-ancho*.55],[2,-ancho*.8]].forEach(([k,baja])=>{const q=C[k].l.find(q=>q.p.v);if(q)C[k].fase=q.top+q.h/2+baja-(k>NCOL/2?.59*C[k].alto:0)});
-  return C;
+  if(C.some(c=>!c.seg.length))return null;
+  const P=C.reduce((t,c)=>t+c.h-c.o,0)/NCOL;C.forEach(c=>ajusta(c,c.o+P));
+  return{C:C.map(c=>c.l),P,peor};
+}
+const ACOMODOS={};
+const SEMILLA={3:14707,2:4861}; // las mejores de 60,000 barajas; si cambian las fotos, busca otra sola
+function acomodo(tope){
+  if(ACOMODOS[tope])return ACOMODOS[tope];let m=intento(SEMILLA[tope],tope);
+  for(let k=1;k<=600&&!(m&&m.peor<.1);k++){const r=intento(k,tope);if(r&&(!m||r.peor<m.peor))m=r}
+  return ACOMODOS[tope]=m;
+}
+// desde el primer segundo se tienen que ver clips moviéndose a los lados del texto y fotos grandes enteras
+function arranque(A,col){
+  let m=null;for(let y=0;y<A.P;y+=.2){let v=0;
+    A.C.forEach((l,k)=>l.forEach(q=>{let dx=k+q.w/2-.5-col;dx-=NCOL*Math.round(dx/NCOL);let dy=q.top+q.h/2-y;dy-=A.P*Math.round(dy/A.P);
+      const ax=Math.abs(dx),ay=Math.abs(dy);if(q.p.v&&ax>.6&&ax<2.4&&ay<1.1)v+=2-ay*.5;if(q.w>1&&ax<2.2&&ay<1.2)v+=.8-ay*.3}));
+    if(!m||v>m.v)m={y,v}}
+  return m.y;
 }
 function crearLienzo(host,inicio){
   const plano=el("div","plano"),T=new Map();host.append(plano);
-  let x=0,y=0,z=1,vx=0,vy=0,W,H,ancho,gap,C,ult=0,visto=false,mx=1e9,my=1e9,mz=0,dedos=new Map(),toque=null,meta=null;
+  let x=0,y=0,z=1,vx=0,vy=0,W,H,ancho,gap,C,P,tope,ult=0,visto=false,mx=1e9,my=1e9,mz=0,dedos=new Map(),toque=null,meta=null;
   const mod=(a,b)=>((a%b)+b)%b;
   const sube=()=>lienzo.abierto()?12:H/300; // px por segundo: de fondo, apenas se siente; en el lienzo, un poco más
   function medir(){
-    const antes=ancho;W=innerWidth;H=innerHeight;ancho=Math.round(Math.max(168,Math.min(W/5.2,380)));gap=Math.round(ancho*.045);
+    const antes=ancho;W=innerWidth;H=innerHeight;ancho=Math.round(Math.max(168,Math.min(W/5.2,380)));gap=ancho*RANURA;
     if(antes){x*=ancho/antes;y*=ancho/antes}
-    C=columnas(ancho,gap);T.forEach(quita);T.clear();mx=1e9;
+    tope=W/ancho<3.6?2:3;C=acomodo(tope);P=C.P*ancho;T.forEach(quita);T.clear();mx=1e9;
   }
   const ritmo=()=>lienzo.abierto()?2:1; // los clips vNm.mp4 ya vienen en cámara lenta, a 60 cuadros; con el lienzo abierto, a velocidad normal
   function quita(e){const v=e.querySelector("video");if(v){v.pause();v.removeAttribute("src");v.load()}e.remove()}
@@ -639,12 +680,12 @@ function crearLienzo(host,inicio){
   function surtir(){
     mx=x;my=y;mz=z;
     const rx=(W*Math.cos(GIRO)+H*Math.sin(GIRO))/2/z+160,ry=(H*Math.cos(GIRO)+W*Math.sin(GIRO))/2/z+260,paso=ancho+gap,hay=new Set();
-    for(let c=Math.floor((x-rx)/paso);c<=Math.floor((x+rx)/paso);c++){
-      const k=C[mod(c,NCOL)],base=-k.fase-mod(Math.floor(c/NCOL)*.41,1)*k.alto;
-      for(let l=Math.floor((y-ry-base)/k.alto);l<=Math.floor((y+ry-base)/k.alto);l++)for(let i=0;i<k.l.length;i++){
-        const q=k.l[i],ty=base+l*k.alto+q.top;if(ty>y+ry||ty+q.h<y-ry)continue;
+    for(let c=Math.floor((x-rx)/paso)-2;c<=Math.floor((x+rx)/paso);c++){
+      const k=C.C[mod(c,NCOL)],base=-mod(Math.floor(c/NCOL)*.41,1)*P;
+      for(let l=Math.floor((y-ry-base)/P)-1;l<=Math.floor((y+ry-base)/P);l++)for(let i=0;i<k.length;i++){
+        const q=k[i],ty=base+l*P+q.top*ancho,w=(q.w+(q.w-1)*RANURA)*ancho,h=q.h*ancho;if(ty>y+ry||ty+h<y-ry||c*paso+w<x-rx)continue;
         const id=c+":"+l+":"+i;hay.add(id);
-        if(!T.has(id)){const e=pieza(q.p);e.style.cssText+=`;width:${ancho}px;height:${q.h}px;transform:translate(${c*paso}px,${ty}px)`;plano.append(e);T.set(id,e)}
+        if(!T.has(id)){const e=pieza(q.p);e.style.cssText+=`;width:${w}px;height:${h}px;transform:translate(${c*paso}px,${ty}px)`;plano.append(e);T.set(id,e)}
       }
     }
     T.forEach((e,id)=>{if(!hay.has(id)){quita(e);T.delete(id)}});
@@ -690,7 +731,7 @@ function crearLienzo(host,inicio){
     if(e.ctrlKey||e.metaKey){meta=null;acercar(z*Math.exp(-e.deltaY*u*.01),e.clientX,e.clientY)}
     else{x+=e.deltaX*u/z;y+=e.deltaY*u/z}
   },{passive:false});
-  medir();x=ancho/2+inicio*(ancho+gap);surtir();pintar();requestAnimationFrame(cuadro);
+  medir();x=ancho/2+inicio*(ancho+gap);y=arranque(C,inicio)*ancho;surtir();pintar();requestAnimationFrame(cuadro);
   return{medir(){medir();surtir();pintar()},
     zoom(f){meta={z:Math.max(.42,Math.min(2.2,(meta?.z||z)*f)),cx:W/2,cy:H/2}},
     ritmo(){plano.querySelectorAll("video").forEach(v=>v.defaultPlaybackRate=v.playbackRate=ritmo())},
