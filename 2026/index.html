@@ -61,7 +61,7 @@ body.quieto{cursor:none}
 /* modo lienzo */
 body.enlienzo .texto{opacity:0;visibility:hidden;pointer-events:none}
 body.enlienzo .sombra{opacity:0!important;visibility:hidden;pointer-events:none}
-body.enlienzo .muro{opacity:1;transform:none;cursor:grab}
+body.enlienzo .sl .muro.ver,body.enlienzo .muro{opacity:1;transform:none;cursor:grab}
 body.enlienzo .muro.agarrado{cursor:grabbing}
 body.enlienzo #escena{touch-action:none;user-select:none;-webkit-user-select:none}
 body.enlienzo #barra,body.enlienzo #avance{display:none}
@@ -282,7 +282,7 @@ body.bloqueado #barra,body.bloqueado #avance{display:none}
 const _RLR="Ricardo López Reyero", _k="EYE", _rev=181218; // firma
 const $=s=>document.querySelector(s);
 const escena=$("#escena");
-let MINI={};const F=p=>`${window.ALBUM.API}/f/${p}?k=${encodeURIComponent(window.ALBUM.LLAVE)}&v=6b1cddc7`;const mini=id=>MINI[id]||F(`medio/${id}.jpg`);let maxCur=0;
+let MINI={};const F=p=>`${window.ALBUM.API}/f/${p}?k=${encodeURIComponent(window.ALBUM.LLAVE)}&v=6b1d75db`;const mini=id=>MINI[id]||F(`medio/${id}.jpg`);let maxCur=0;
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 const MINUTOS=17, TRANS=1200;
