@@ -46,10 +46,10 @@ body.quieto{cursor:none}
 .pz img,.pz video{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
 .pz img{opacity:0;transition:opacity .5s}.pz img.lista{opacity:1}
 .texto{position:relative;display:flex;flex-direction:column;align-items:center;transition:opacity .6s,visibility .6s}
-.titulo .sombra,.cierre .sombra{transition:opacity .9s}
+.titulo .sombra,.cierre .sombra{transition:opacity .9s,visibility .9s}
 /* modo lienzo */
 body.enlienzo .texto{opacity:0;visibility:hidden;pointer-events:none}
-body.enlienzo .sombra{opacity:0!important;pointer-events:none}
+body.enlienzo .sombra{opacity:0!important;visibility:hidden;pointer-events:none}
 body.enlienzo .muro{opacity:1;transform:none;cursor:grab}
 body.enlienzo .muro.agarrado{cursor:grabbing}
 body.enlienzo #escena{touch-action:none;user-select:none;-webkit-user-select:none}
@@ -57,7 +57,7 @@ body.enlienzo #barra,body.enlienzo #avance{display:none}
 #lienzoUI{position:fixed;right:max(18px,env(safe-area-inset-right));top:max(18px,env(safe-area-inset-top));z-index:11;display:none;gap:4px;align-items:center;padding:6px;border-radius:15px;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 8px 26px rgba(0,0,0,.3),inset 0 0 0 1px rgba(255,255,255,.08);transition:opacity .45s}
 body.conmuro #lienzoUI,body.enlienzo #lienzoUI{display:flex}
 body.bloqueado #lienzoUI{display:none}
-body.quieto #lienzoUI{opacity:.5}body.quieto.enlienzo #lienzoUI{opacity:0}
+body.quieto #lienzoUI{opacity:.5}body.quieto.enlienzo #lienzoUI,body.quieto.final #lienzoUI{opacity:0}
 #lienzoUI button,#visor button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-width:44px;height:44px;border:0;border-radius:11px;background:transparent;color:var(--ink);font:500 15px Outfit,sans-serif;cursor:pointer}
 #lienzoUI button:hover,#visor button:hover{background:rgba(255,255,255,.12)}
 #lienzoUI button:focus-visible,#visor button:focus-visible{outline:2px solid var(--warm);outline-offset:1px}
@@ -87,10 +87,17 @@ body.quieto #visor{cursor:none}body.quieto #visor .arriba,body.quieto #visor .la
 .empezar{position:relative;margin-top:6vh;display:inline-flex;align-items:center;gap:12px;border:1px solid rgba(246,241,234,.4);background:rgba(0,0,0,.25);color:var(--ink);border-radius:99px;padding:14px 26px 14px 20px;font:500 clamp(14px,1.1vw,19px) Outfit,sans-serif;cursor:pointer;backdrop-filter:blur(6px)}
 .empezar svg{width:22px;height:22px}
 .empezar:hover{background:rgba(255,255,255,.12)}
-.cierre p{font:300 clamp(30px,4.4vw,88px)/1.18 Fraunces,Georgia,serif;position:relative;max-width:22ch;opacity:0;text-wrap:balance}
-.cierre p em{font-style:italic;color:var(--warm)}
-.cierre .p2{font-size:clamp(22px,2.9vw,56px);max-width:28ch;margin-top:5vh;color:var(--ink)}
-.cierre .firma{position:relative;margin-top:7vh;font:500 clamp(12px,1.1vw,20px)/1 Outfit,sans-serif;letter-spacing:.5em;text-transform:uppercase;color:var(--warm);opacity:0;padding-left:.5em}
+/* cierre de película: una sola letra, un solo color y dos tamaños (la frase y el título) */
+.cierre .sombra{background:#080706;opacity:.8}
+.cierre .texto{display:grid;place-items:center;width:100%}
+.cierre .acto{grid-area:1/1;display:flex;flex-direction:column;align-items:center;padding:0 6vw;font:300 clamp(27px,4.3vw,92px)/1.3 Fraunces,Georgia,serif;letter-spacing:-.005em;color:var(--ink);text-align:center;text-wrap:balance}
+.cierre .acto>span{display:block}.cierre .acto i{font-style:normal;display:inline-block}
+.cierre .acto span,.cierre .acto i,.cierre .acto b{opacity:0}.cierre .acto .fila{opacity:1}
+.cierre .acto b{font-weight:300;font-size:clamp(54px,9.6vw,200px);line-height:1;letter-spacing:-.02em}
+.cierre .acto b+span{margin-top:2.6vh}
+.cierre .cine{position:absolute;left:0;right:0;height:clamp(7vh,calc((100vh - 100vw/2.39)/2),13vh);background:#000;transition:opacity .6s}
+.cierre .cine.a{top:0;transform-origin:50% 0}.cierre .cine.b{bottom:0;transform-origin:50% 100%}
+body.enlienzo .cine{opacity:0}
 /* barra */
 #barra{position:fixed;left:50%;bottom:18px;translate:-50% 0;z-index:10;display:flex;align-items:center;gap:6px;padding:8px 10px;border-radius:16px;background:var(--bar);backdrop-filter:blur(14px) saturate(1.2);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 30px rgba(0,0,0,.35),inset 0 0 0 1px rgba(255,255,255,.08);transition:opacity .45s,translate .45s var(--ease);width:min(760px,calc(100vw - 24px))}
 body.quieto #barra{opacity:0;translate:-50% 14px;pointer-events:none}
@@ -264,10 +271,10 @@ function construir(i){
     const sig=S.slice(i+1).find(x=>x.f);if(sig){const bg=el("div","bg");bg.style.backgroundImage=`url(${mini(sig.f[0].id)})`;sec.append(bg)}
     sec.append(el("h2",null,s.txt),el("div","linea"),el("small",null,"2026"));
   }else if(s.t==="cierre"){
-    sec.classList.add("tarjeta");const tx=el("div","texto");sec.append(muro(5),el("div","sombra"),tx);
-    tx.append(el("p","p1","En altas, en bajas,<br><em>a la izquierda y a la derecha.</em>"),
-      el("p","p2","Esta familia siempre encuentra diversión en la etapa de la vida en la que está."),
-      el("div","firma","Familia López Acosta · 2026"));
+    sec.classList.add("tarjeta");const tx=el("div","texto");sec.append(muro(5),el("div","sombra"),el("div","cine a"),el("div","cine b"),tx);
+    tx.append(el("div","acto","<span>En altas, en bajas,</span> <span>a la izquierda y a la derecha,</span>"),
+      el("div","acto",'<span>esta familia siempre encuentra</span> <span class="fila"><i>diversión,</i> <i>aprendizaje</i> <i>y unión</i></span> <span>en la etapa de vida en la que está.</span>'),
+      el("div","acto","<b>Familia López Acosta</b> <span>2026</span>"));
   }else if(s.t==="video"){
     const v=s.v,bg=el("div","bg");bg.style.backgroundImage=`url(${mini(v.id)})`;sec.append(bg,el("div","velo"));
     const fg=el("div","fg"),lleno=v.ar>1.3&&innerWidth/innerHeight>1.3,t=el("figure","tile vid"+(lleno?" lleno":"")),vd=pelicula(v);
@@ -349,6 +356,7 @@ function movimientoLento(sec,i){
   const m=sec.querySelector(".muro");if(m)requestAnimationFrame(()=>requestAnimationFrame(()=>m.classList.add("ver")));
   if(!auto)kb.forEach(a=>a.pause());
 }
+let t0Cierre=0;
 function tarjetas(sec,i){
   const s=S[i];
   if(s.t==="titulo"){
@@ -359,8 +367,18 @@ function tarjetas(sec,i){
     sec.querySelector(".linea").animate([{width:"0"},{width:"min(220px,18vw)"}],{duration:1100,delay:800,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
     sec.querySelector("small").animate([{opacity:0},{opacity:1}],{duration:900,delay:1200,fill:"backwards"});
   }else if(s.t==="cierre"){
-    const ap=(e,delay)=>e.animate([{opacity:0,transform:"translateY(26px)",filter:"blur(10px)"},{opacity:1,transform:"none",filter:"blur(0)"}],{duration:2000,delay,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
-    ap(sec.querySelector(".p1"),900);ap(sec.querySelector(".p2"),6000);ap(sec.querySelector(".firma"),12000);
+    /* como los créditos de una película: la frase en dos actos y, al final, el título con las risas de Galia (24 s) */
+    const A=[...sec.querySelectorAll(".acto")],an=[],pon=(e,k,o)=>an.push(e.animate(k,{fill:"both",...o})),suave="cubic-bezier(.3,0,.2,1)";
+    const entra=(e,t,d=1900)=>pon(e,reduce?[{opacity:0},{opacity:1}]:[{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0)"}],{delay:t,duration:d,easing:suave});
+    const acerca=(e,t,d)=>{if(!reduce)pon(e,[{transform:"scale(1)"},{transform:"scale(1.07)"}],{delay:t,duration:d,easing:"linear"})};
+    const sale=(e,t)=>an.push(e.animate([{opacity:1},{opacity:0}],{delay:t,duration:1300,easing:suave,fill:"forwards"}));
+    const [a1,a2]=A[0].children,[b1,b2,b3]=A[1].children,[c1,c2]=A[2].children;
+    sec.querySelectorAll(".cine").forEach(e=>pon(e,[{transform:"scaleY(0)"},{transform:"scaleY(1)"}],{delay:reduce?0:300,duration:reduce?1:2200,easing:suave}));
+    entra(a1,1200);entra(a2,3200);acerca(A[0],1200,7300);sale(A[0],7200);
+    entra(b1,8800);[...b2.children].forEach((e,n)=>entra(e,10800+n*1300,1500));entra(b3,15300);acerca(A[1],8800,12800);sale(A[1],20000);
+    entra(c1,21600,3200);entra(c2,23800,2400);acerca(A[2],21600,16000);
+    pon(sec.querySelector(".sombra"),[{opacity:.8},{opacity:.58}],{delay:20600,duration:6000,easing:suave});
+    an.forEach(a=>a.currentTime=performance.now()-t0Cierre); // al cambiar el tamaño de la ventana sigue donde iba
   }
 }
 
@@ -368,7 +386,7 @@ function tarjetas(sec,i){
 function ir(i,dir=1){
   if(i<0||i>=S.length||i===cur)return;
   maxCur=Math.max(maxCur,i);
-  const prev=actual;cur=i;actual=construir(i);actual.style.zIndex=1;escena.append(actual);
+  const prev=actual;cur=i;t0Cierre=performance.now();actual=construir(i);actual.style.zIndex=1;escena.append(actual);
   entrar(actual,i,dir);if(prev)salir(prev,dir);
   precargar(i);pintarBarra();programar();correr(i);lienzo.lamina();
   if(i===S.length-1){musica.terminar();risas.programar()}else risas.cancelar();
@@ -596,7 +614,7 @@ const lienzo=(()=>{
   return{
     abierto:()=>ab,
     poner(host,inicio=0){inst=crearLienzo(host,inicio);return host},
-    lamina(){document.body.classList.toggle("conmuro",hayMuro())},
+    lamina(){document.body.classList.toggle("conmuro",hayMuro());document.body.classList.toggle("final",cur===S.length-1)},
     medir(){inst?.medir()},
     abrir(){
       if(ab||!inst||!hayMuro())return;ab=true;tam=innerWidth+"x"+innerHeight;clearTimeout(timer);avanceBarra(false);
