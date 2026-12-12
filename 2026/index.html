@@ -156,21 +156,33 @@ body.quieto #subtitulo{bottom:max(5vh,calc(env(safe-area-inset-bottom) + 6px))}
 #cartaCerrar svg{width:22px;height:22px}
 #carta button:focus-visible{outline:2px solid #a8773a;outline-offset:2px}
 /* protector de pantalla para la Mac */
-#mac{border:0;padding:0;background:transparent;color:#2a2420;max-width:min(640px,92vw);width:100%;max-height:90vh;margin:auto;overflow:visible}
+#mac{border:0;padding:0;background:transparent;color:#2a2420;max-width:min(920px,92vw);width:100%;max-height:90vh;margin:auto;overflow:visible}
 #mac:focus{outline:none}
 #mac::backdrop{background:rgba(6,5,4,.72);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
 #mac .hoja{position:relative;background:#f7f2ea;border-radius:10px;box-shadow:0 30px 80px rgba(0,0,0,.55);max-height:90vh;overflow-y:auto;padding:clamp(26px,4vw,46px) clamp(22px,4.5vw,52px) clamp(22px,3vw,34px)}
 #mac h2{font:400 clamp(27px,3.2vw,38px)/1.12 Fraunces,Georgia,serif;margin:0 44px 12px 0;text-wrap:balance}
 #mac p{font:400 16px/1.55 Outfit,sans-serif;margin:0;color:#54493f;text-wrap:pretty}#mac p b{font-weight:600;color:#2a2420}
-#mac .intro{font-size:17px}
+#mac .intro{font-size:17px;max-width:60ch}
 #mac ol{list-style:none;counter-reset:paso;margin:24px 0 0;padding:0}
-#mac li{counter-increment:paso;position:relative;padding:18px 0 20px 46px;border-top:1px solid rgba(42,36,32,.14)}
-#mac li::before{content:counter(paso);position:absolute;left:0;top:13px;font:400 30px/1 Fraunces,Georgia,serif;color:#a8773a}
-#mac h3{font:600 17px/1.3 Outfit,sans-serif;margin:0 0 4px}
+#mac li{counter-increment:paso;position:relative;display:grid;grid-template-columns:1fr minmax(0,372px);gap:18px 34px;align-items:center;padding:24px 0 24px 58px;border-top:1px solid rgba(42,36,32,.14)}
+#mac li::before{content:counter(paso);position:absolute;left:0;top:50%;translate:0 -50%;font:400 52px/1 Fraunces,Georgia,serif;color:#a8773a}
+#mac h3{font:600 19px/1.3 Outfit,sans-serif;margin:0 0 4px}
 #mac .accion{display:inline-flex;align-items:center;justify-content:center;min-height:44px;margin-top:13px;padding:0 20px;border:0;border-radius:99px;background:#2a2420;color:#f7f2ea;font:500 16px Outfit,sans-serif;text-decoration:none;cursor:pointer}
 #mac .accion:hover{background:#3d342d}#mac .accion:disabled{opacity:.6;cursor:default}
 #mac .suave{background:transparent;color:#2a2420;box-shadow:inset 0 0 0 1.5px rgba(42,36,32,.35)}#mac .suave:hover{background:rgba(42,36,32,.07)}
-#mac .listo{font-size:17px;color:#2a2420;padding:18px 0 22px;border-top:1px solid rgba(42,36,32,.14)}
+#mac .dibujo{container-type:inline-size;display:grid;place-items:center;min-height:196px;padding:20px;border-radius:10px;background:#e6dccd;font:400 13px/1.35 -apple-system,BlinkMacSystemFont,sans-serif;color:#1d1d1f;user-select:none;-webkit-user-select:none}
+#mac .dibujo p{font:inherit;color:#3a3a3c;margin:0}#mac .dibujo b{font-weight:600;color:#1d1d1f}
+#mac .ventana,#mac .aviso{position:relative;width:100%;background:#fff;border-radius:13px;box-shadow:0 0 0 .5px rgba(0,0,0,.18),0 10px 26px rgba(60,40,20,.22)}
+#mac .ventana{padding:12px 16px 18px}#mac .ventana>b{display:block;text-align:center;margin-bottom:14px}
+#mac .luces{position:absolute;left:14px;top:15px;width:10px;height:10px;border-radius:50%;background:#ff5f57;box-shadow:16px 0 #febc2e,32px 0 #28c840}
+#mac .app{width:150px;margin:0 auto;padding:10px 6px 8px;border-radius:10px;text-align:center;font-size:12.5px}#mac .app img{display:block;width:62px;height:62px;border-radius:15px;margin:0 auto 7px}
+#mac .aviso{max-width:286px;padding:18px 16px 16px}#mac .aviso img{display:block;width:44px;height:44px;border-radius:11px;margin-bottom:10px}#mac .aviso>b{display:block;margin-bottom:5px}#mac .aviso>p{font-size:12px}
+#mac .aviso>div{display:flex;gap:14px;margin-top:14px}#mac .aviso span{flex:1 1 auto;display:grid;place-items:center;min-height:30px;padding:3px 8px;border-radius:99px;background:#e9e9eb;font-size:12.5px;font-weight:500;text-align:center}
+#mac .ajustes strong{display:block;font-weight:600;margin:0 0 7px 2px}#mac .fila{display:flex;align-items:center;gap:12px;padding:11px 12px;border-radius:9px;background:#f3f3f5;font-size:12.5px}#mac .fila span:last-child{flex:none;padding:6px 11px;border-radius:99px;background:#fff;box-shadow:0 0 0 .5px rgba(0,0,0,.2);font-weight:500}
+#mac .marcado{outline:3px solid #c2401f;outline-offset:3px}
+#mac .fin{display:grid;grid-template-columns:1fr minmax(0,372px);gap:18px 34px;align-items:center;padding:24px 0;border-top:1px solid rgba(42,36,32,.14)}#mac .fin img{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#1a1714;border:7px solid #1d1b19;border-radius:11px}
+#mac .listo{font-size:19px;color:#2a2420}
+@media(max-width:760px){#mac li,#mac .fin{grid-template-columns:minmax(0,1fr)}#mac li::before{top:20px;translate:none}}
 #macPaso3{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:14px 0;border-top:1px solid rgba(42,36,32,.14)}#macPaso3 .accion{margin:0}
 #macMsj{flex-basis:100%}#macMsj:empty{display:none}
 #mac .pie{font-size:14px;padding-top:16px;border-top:1px solid rgba(42,36,32,.14)}
@@ -260,10 +272,14 @@ body.bloqueado #barra,body.bloqueado #avance{display:none}
     <h2 id="macTitulo">El protector de pantalla de tu Mac</h2>
     <p class="intro">Cuando la Mac se quede sin uso, aparecen todas las fotos en movimiento, como en el lienzo. Si el álbum cambia, las fotos nuevas llegan solas.</p>
     <ol>
-      <li><h3>Descárgalo</h3><p>Abre el archivo que se bajó y dale doble clic a <b>Familia López Acosta</b>.</p><a id="macBajar" class="accion" download>Descargar para Mac</a></li>
-      <li><h3>Dale permiso, una sola vez</h3><p>La Mac avisa que no conoce la app, porque está hecha en casa. Cierra ese aviso sin mandarla a la papelera. Luego abre Privacidad y seguridad, baja hasta el final, pica <b>Abrir de todos modos</b> (o <b>Abrir igualmente</b>) y confirma con tu huella o contraseña.</p><a class="accion suave" href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension">Abrir Privacidad y seguridad</a></li>
+      <li><div><h3>Descárgalo</h3><p>Abre el archivo que se bajó y dale doble clic a <b>Familia López Acosta</b>.</p><a id="macBajar" class="accion" download>Descargar para Mac</a></div>
+        <div class="dibujo" aria-hidden="true"><div class="ventana"><i class="luces"></i><b>Descargas</b><div class="app marcado"><img data-f="medio/icono.jpg" alt=""><span>Familia López Acosta</span></div></div></div></li>
+      <li><div><h3>Cierra este aviso</h3><p>Sale porque la app está hecha en casa. Pica <b data-es="Aceptar">Listo</b>, no la mandes a la papelera.</p></div>
+        <div class="dibujo" aria-hidden="true"><div class="aviso"><img data-f="medio/icono.jpg" alt=""><b data-es="No se ha abierto «Familia López Acosta»">No se abrió «Familia López Acosta»</b><p data-es="Apple no ha podido verificar que no contenga software malicioso.">Apple no pudo verificar que no contenga software malicioso.</p><div><span data-es="Trasladar a la Papelera">Mover al basurero</span><span class="marcado" data-es="Aceptar">Listo</span></div></div></div></li>
+      <li><div><h3>Dale permiso, una sola vez</h3><p>En Privacidad y seguridad, baja hasta el final y pica <b data-es="Abrir igualmente">Abrir de todos modos</b>. Confirma con tu huella o contraseña.</p><a class="accion suave" href="x-apple.systempreferences:com.apple.settings.PrivacySecurity.extension">Abrir Privacidad y seguridad</a></div>
+        <div class="dibujo" aria-hidden="true"><div class="ventana ajustes"><i class="luces"></i><b>Privacidad y seguridad</b><strong>Seguridad</strong><div class="fila"><span data-es="Se ha bloqueado «Familia López Acosta» para proteger tu Mac.">Se bloqueó «Familia López Acosta» para proteger tu Mac.</span><span class="marcado" data-es="Abrir igualmente">Abrir de todos modos</span></div></div></div></li>
     </ol>
-    <p class="listo">Y ya. Las fotos se bajan solas y el protector queda puesto en todas tus pantallas.</p>
+    <div class="fin"><p class="listo">Y ya. Las fotos se bajan solas y el protector queda puesto en todas tus pantallas.</p><img data-f="medio/mac-listo.jpg" alt="Así se ve el protector: las fotos de la familia llenan la pantalla"></div>
     <div id="macPaso3"><p>¿La app te pide conectarse con el álbum?</p><button id="macConectar" type="button" class="accion suave">Conectar esta Mac</button><p id="macMsj" role="status"></p></div>
     <p class="pie">Para macOS 14 o más nuevo. Para quitarlo, abre la app y pica «Quitar».</p>
   </div>
@@ -320,7 +336,7 @@ body.bloqueado #barra,body.bloqueado #avance{display:none}
 const _RLR="Ricardo López Reyero", _k="EYE", _rev=181218; // firma
 const $=s=>document.querySelector(s);
 const escena=$("#escena");
-let MINI={};const F=p=>`${window.ALBUM.API}/f/${p}?k=${encodeURIComponent(window.ALBUM.LLAVE)}&v=6b1d82c7`;const mini=id=>MINI[id]||F(`medio/${id}.jpg`);let maxCur=0;
+let MINI={};const F=p=>`${window.ALBUM.API}/f/${p}?k=${encodeURIComponent(window.ALBUM.LLAVE)}&v=6b1d8562`;const mini=id=>MINI[id]||F(`medio/${id}.jpg`);let maxCur=0;
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 const MINUTOS=17, TRANS=1200;
@@ -613,7 +629,9 @@ $("#carta").addEventListener("click",e=>{if(e.target===e.currentTarget)e.current
 const mac=(()=>{
   const d=$("#mac"),msj=t=>$("#macMsj").textContent=t||"";
   const esMac=()=>/Mac/.test(navigator.platform||"")&&(navigator.maxTouchPoints||0)<2;
-  function abrir(enTres){msj("");$("#macBajar").href=ruta("mac/app.zip");if(!d.open)d.showModal();if(enTres)requestAnimationFrame(()=>{$("#macPaso3").scrollIntoView({block:"center"});$("#macConectar").focus({preventScroll:true})})}
+  // Los dibujos dicen lo mismo que la Mac de cada quien: en español de España cambian los nombres de los botones
+  if(/^es-ES/i.test(navigator.language))d.querySelectorAll("[data-es]").forEach(e=>e.textContent=e.dataset.es);
+  function abrir(enTres){msj("");d.querySelectorAll("img[data-f]").forEach(i=>{i.src=ruta(i.dataset.f);i.removeAttribute("data-f")});$("#macBajar").href=ruta("mac/app.zip");if(!d.open)d.showModal();if(enTres)requestAnimationFrame(()=>{$("#macPaso3").scrollIntoView({block:"center"});$("#macConectar").focus({preventScroll:true})})}
   function desdeLiga(){if(location.hash!=="#mac"||!esMac())return;history.replaceState(null,"",location.pathname);abrir(true)}
   async function conectar(){
     const b=$("#macConectar");b.disabled=true;msj("");
