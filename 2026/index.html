@@ -102,7 +102,7 @@ body.quieto #visor{cursor:none}body.quieto #visor .arriba,body.quieto #visor .la
 .empezar::before{content:"";position:absolute;inset:0;border-radius:99px;box-shadow:0 0 0 1px rgba(233,184,114,.75),0 0 calc(3*var(--u)) rgba(233,184,114,.55);pointer-events:none;animation:respira 3.6s ease-in-out infinite}
 @keyframes respira{0%{transform:scale(1);opacity:.9}70%,100%{transform:scale(1.14,1.34);opacity:0}}
 @media(prefers-reduced-motion:reduce){.empezar::before{animation:none}}
-/* cierre de película: una sola letra, un solo color y dos tamaños (la frase y el título) */
+/* cierre de película: solo el título, una sola letra y un solo color */
 .cierre .sombra{background:#080706;opacity:.8}
 .cierre .texto{display:grid;place-items:center;width:100%}
 .cierre .acto{grid-area:1/1;display:flex;flex-direction:column;align-items:center;padding:0 6vw;font:300 max(27px,calc(4.3*var(--u)))/1.3 Fraunces,Georgia,serif;letter-spacing:-.005em;color:var(--ink);text-align:center;text-wrap:balance}
@@ -336,7 +336,7 @@ body.bloqueado #barra,body.bloqueado #avance{display:none}
 const _RLR="Ricardo López Reyero", _k="EYE", _rev=181218; // firma
 const $=s=>document.querySelector(s);
 const escena=$("#escena");
-let MINI={};const F=p=>`${window.ALBUM.API}/f/${p}?k=${encodeURIComponent(window.ALBUM.LLAVE)}&v=6b1d8562`;const mini=id=>MINI[id]||F(`medio/${id}.jpg`);let maxCur=0;
+let MINI={};const F=p=>`${window.ALBUM.API}/f/${p}?k=${encodeURIComponent(window.ALBUM.LLAVE)}&v=6b2361b9`;const mini=id=>MINI[id]||F(`medio/${id}.jpg`);let maxCur=0;
 const MESES=["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
 const DIAS=["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
 const MINUTOS=17, TRANS=1200;
@@ -401,9 +401,7 @@ function construir(i){
     sec.append(el("h2",null,s.txt),el("div","linea"),el("small",null,"2026"));
   }else if(s.t==="cierre"){
     sec.classList.add("tarjeta");const tx=el("div","texto");sec.append(muro(5),el("div","sombra"),el("div","cine a"),el("div","cine b"),tx);
-    tx.append(el("div","acto","<span>En altas, en bajas,</span> <span>a la izquierda y a la derecha,</span>"),
-      el("div","acto",'<span>esta familia siempre encuentra</span> <span class="fila"><i>diversión,</i> <i>aprendizaje</i> <i>y unión</i></span> <span>en la etapa de vida en la que está.</span>'),
-      el("div","acto","<b>Familia López Acosta</b> <span>2026</span>"));
+    tx.append(el("div","acto","<b>Familia López Acosta</b> <span>2026</span>"));
   }else if(s.t==="video"){
     const v=s.v,bg=el("div","bg");bg.style.backgroundImage=`url(${mini(v.id)})`;sec.append(bg,el("div","velo"));
     const fg=el("div","fg"),q=innerWidth/innerHeight/v.ar,lleno=q>.88&&q<1.12,t=el("figure","tile vid"+(lleno?" lleno":"")),vd=pelicula(v);
@@ -498,17 +496,15 @@ function tarjetas(sec,i){
     sec.querySelector(".linea").animate([{width:"0"},{width:"min(220px,18vw)"}],{duration:1100,delay:800,easing:"cubic-bezier(.2,.8,.2,1)",fill:"forwards"});
     sec.querySelector("small").animate([{opacity:0},{opacity:1}],{duration:900,delay:1200,fill:"backwards"});
   }else if(s.t==="cierre"){
-    /* como los créditos de una película: la frase en dos actos y, al final, el título con las risas de Galia (24 s) */
+    /* como el final de una película: solo el título, las fotos se aclaran y luego suenan las risas de Galia (24 s) */
     const A=[...sec.querySelectorAll(".acto")],an=[],pon=(e,k,o)=>an.push(e.animate(k,{fill:"both",...o})),suave="cubic-bezier(.3,0,.2,1)";
     const entra=(e,t,d=1900)=>pon(e,reduce?[{opacity:0},{opacity:1}]:[{opacity:0,filter:"blur(12px)"},{opacity:1,filter:"blur(0)"}],{delay:t,duration:d,easing:suave});
     const acerca=(e,t,d)=>{if(!reduce)pon(e,[{transform:"scale(1)"},{transform:"scale(1.07)"}],{delay:t,duration:d,easing:"linear"})};
     const sale=(e,t)=>an.push(e.animate([{opacity:1},{opacity:0}],{delay:t,duration:1300,easing:suave,fill:"forwards"}));
-    const [a1,a2]=A[0].children,[b1,b2,b3]=A[1].children,[c1,c2]=A[2].children;
+    const [c1,c2]=A[0].children;
     sec.querySelectorAll(".cine").forEach(e=>pon(e,[{transform:"scaleY(0)"},{transform:"scaleY(1)"}],{delay:reduce?0:300,duration:reduce?1:2200,easing:suave}));
-    entra(a1,1200);entra(a2,3200);acerca(A[0],1200,7300);sale(A[0],7200);
-    entra(b1,8800);[...b2.children].forEach((e,n)=>entra(e,10800+n*1300,1500));entra(b3,15300);acerca(A[1],8800,12800);sale(A[1],20000);
-    entra(c1,21600,3200);entra(c2,23800,2400);acerca(A[2],21600,16000);
-    pon(sec.querySelector(".sombra"),[{opacity:.8},{opacity:.58}],{delay:20600,duration:6000,easing:suave});
+    entra(c1,1600,3200);entra(c2,3800,2400);acerca(A[0],1600,30000);
+    pon(sec.querySelector(".sombra"),[{opacity:.8},{opacity:.58}],{delay:7000,duration:9000,easing:suave});
     an.forEach(a=>a.currentTime=performance.now()-t0Cierre); // al cambiar el tamaño de la ventana sigue donde iba
   }
 }
